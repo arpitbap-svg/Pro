@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FAB VIP 24/7 — 30S & 1M Predictor</title>
+<style>
+:root {
+    --neon: #00ff41;
+    --danger: #ff003c;
+    --gold: #ffea00;
+    --cyan: #00e5ff;
+    --bg: #050507;
+    --card: #0e1015;
+    --border: rgba(0, 255, 65, 0.22);
+}
+
+* { box-sizing: border-box; }
+
+body {
+    background: var(--bg);
+    color: #fff;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    margin: 0;
+    padding: 16px;
+}
+
+.container {
+    max-width: 1050px;
+    margin: 0 auto;
+}
+
+.header {
+    text-align: center;
+    margin-bottom: 18px;
+}
+
+.title {
+    font-size: 32px;
+    font-weight: 900;
+    letter-spacing: 4px;
+    text-shadow: 2px 2px var(--danger), -2px -2px var(--neon), 0 0 18px rgba(0,255,65,0.6);
+    margin: 0;
+}
+
+.live-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(0, 255, 65, 0.08);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    color: #ccc;
+}
+
+.dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--neon);
+    box-shadow: 0 0 10px var(--neon);
+    animation: pulse 1.2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.8); }
+}
+
+.grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+}
+
+.card.mode-1m {
+    border-color: rgba(0, 229, 255, 0.28);
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.badge {
+    font-size: 12px;
+    font-weight: 800;
+    padding: 5px 12px;
+    border-radius: 999px;
+    letter-spacing: 1px;
+}
+
+.badge-30s {
+    background: rgba(0, 255, 65, 0.15);
+    color: var(--neon);
+    border: 1px solid var(--neon);
+}
+
+.badge-1m {
+    background: rgba(0, 229, 255, 0.15);
+    color: var(--cyan);
+    border: 1px solid var(--cyan);
+}
+
+.period-id {
+    font-size: 13px;
+    color: #9aa0a6;
+    font-family: monospace;
+}
+
+.pred-val {
+    font-size: 48px;
+    font-weight: 900;
+    text-align: center;
+    margin: 8px 0;
+    letter-spacing: 2px;
+    text-shadow: 0 0 20px rgba(0, 255, 65, 0.55);
+}
+
+.pred-val.big { color: var(--neon); }
+.pred-val.small { color: var(--cyan); }
+
+.opps-box {
+    color: var(--gold);
+    font-size: 13px;
+    font-weight: 700;
+    border: 1px dashed var(--gold);
+    border-radius: 10px;
+    padding: 8px;
+    text-align: center;
+    margin-bottom: 14px;
+    background: rgba(255, 234, 0, 0.05);
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+}
+
+.stat-item {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 12px;
+    padding: 10px;
+    text-align: center;
+}
+
+.stat-label {
+    font-size: 11px;
+    color: #8b949e;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.stat-value {
+    font-size: 20px;
+    font-weight: 800;
+    margin-top: 3px;
+}
+
+.win-text { color: var(--neon); }
+.loss-text { color: var(--danger); }
+.gold-text { color: var(--gold); }
+
+/* History Section */
+.history-card {
+    background: var(--card);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    padding: 18px;
+}
+
+.history-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.tabs {
+    display: flex;
+    gap: 8px;
+}
+
+.tab-btn {
+    background: #181c24;
+    color: #aaa;
+    border: 1px solid #2b313c;
+    padding: 9px 16px;
+    border-radius: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.tab-btn.active-30s {
+    background: rgba(0, 255, 65, 0.16);
+    color: var(--neon);
+    border-color: var(--neon);
+}
+
+.tab-btn.active-1m {
+    background: rgba(0, 229, 255, 0.16);
+    color: var(--cyan);
+    border-color: var(--cyan);
+}
+
+.history-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: #9aa0a6;
+}
+
+.reset-btn {
+    background: transparent;
+    color: #ff6b81;
+    border: 1px solid rgba(255, 0, 60, 0.4);
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.reset-btn:hover {
+    background: rgba(255, 0, 60, 0.15);
+}
+
+.table-wrap {
+    overflow-x: auto;
+    max-height: 600px;
+    overflow-y: auto;
+    border: 1px solid #1d222b;
+    border-radius: 12px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+thead th {
+    position: sticky;
+    top: 0;
+    background: #141820;
+    color: #9aa0a6;
+    padding: 11px 8px;
+    border-bottom: 1px solid #262c36;
+    text-align: center;
+    z-index: 2;
+}
+
+tbody td {
+    padding: 10px 8px;
+    border-bottom: 1px solid #161a22;
+    text-align: center;
+}
+
+tbody tr:hover {
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.status-win { color: var(--neon); font-weight: 800; }
+.status-loss { color: var(--danger); font-weight: 800; }
+.empty-msg { text-align: center; padding: 30px; color: #777; }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1 class="title">FAB VIP 24/7</h1>
+        <div class="live-bar">
+            <span class="dot"></span>
+            <span id="serverStatus">CONNECTING TO 24/7 SERVER...</span>
+        </div>
+    </div>
+
+    <!-- Dual Prediction Cards -->
+    <div class="grid-2">
+        <!-- 30S Card -->
+        <div class="card mode-30s">
+            <div class="card-header">
+                <span class="badge badge-30s">WINGO 30S</span>
+                <span class="period-id" id="pID_30s">PERIOD: ---</span>
+            </div>
+            <div class="pred-val" id="pRes_30s">WAIT...</div>
+            <div class="opps-box" id="pOpps_30s">OPPOSITE NUMS: ---</div>
+
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-label">Total Win</div>
+                    <div class="stat-value win-text" id="tWin_30s">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Total Loss</div>
+                    <div class="stat-value loss-text" id="tLoss_30s">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Max Win Streak</div>
+                    <div class="stat-value win-text" id="mWin_30s">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Max Loss Streak</div>
+                    <div class="stat-value loss-text" id="mLoss_30s">0</div>
+                </div>
+                <div class="stat-item" style="grid-column: span 2;">
+                    <div class="stat-label">Win Rate / Total Rounds</div>
+                    <div class="stat-value gold-text" id="rate_30s">0% (0)</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 1M Card -->
+        <div class="card mode-1m">
+            <div class="card-header">
+                <span class="badge badge-1m">WINGO 1M</span>
+                <span class="period-id" id="pID_1m">PERIOD: ---</span>
+            </div>
+            <div class="pred-val" id="pRes_1m">WAIT...</div>
+            <div class="opps-box" id="pOpps_1m">OPPOSITE NUMS: ---</div>
+
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-label">Total Win</div>
+                    <div class="stat-value win-text" id="tWin_1m">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Total Loss</div>
+                    <div class="stat-value loss-text" id="tLoss_1m">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Max Win Streak</div>
+                    <div class="stat-value win-text" id="mWin_1m">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Max Loss Streak</div>
+                    <div class="stat-value loss-text" id="mLoss_1m">0</div>
+                </div>
+                <div class="stat-item" style="grid-column: span 2;">
+                    <div class="stat-label">Win Rate / Total Rounds</div>
+                    <div class="stat-value gold-text" id="rate_1m">0% (0)</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Unlimited History Section -->
+    <div class="history-card">
+        <div class="history-top">
+            <div class="tabs">
+                <button class="tab-btn active-30s" id="tab30s" onclick="switchTab('30s')">30S History (0)</button>
+                <button class="tab-btn" id="tab1m" onclick="switchTab('1m')">1M History (0)</button>
+            </div>
+            <div class="history-meta">
+                <span id="historyCountLabel">Unlimited History Active</span>
+                <button class="reset-btn" onclick="resetCurrentMode()">Reset History</button>
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>PERIOD</th>
+                        <th>PRED</th>
+                        <th>OPP NUMS</th>
+                        <th>RESULT</th>
+                        <th>STATUS</th>
+                        <th>TIME</th>
+                    </tr>
+                </thead>
+                <tbody id="historyBody">
+                    <tr><td colspan="7" class="empty-msg">Waiting for server results...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+let activeTab = '30s';
+let latestData = null;
+let lastRenderedKey = '';
+
+function formatUptime(sec) {
+    const h = Math.floor(sec / 3600);
+    const m = Math.floor((sec % 3600) / 60);
+    const s = sec % 60;
+    return `${h}h ${m}m ${s}s`;
+}
+
+function switchTab(mode) {
+    activeTab = mode;
+    document.getElementById('tab30s').className = 'tab-btn' + (mode === '30s' ? ' active-30s' : '');
+    document.getElementById('tab1m').className = 'tab-btn' + (mode === '1m' ? ' active-1m' : '');
+    lastRenderedKey = ''; // Force re-render
+    renderHistory();
+}
+
+function updateModeCard(mode, data) {
+    document.getElementById(`pID_${mode}`).innerText = 'PERIOD: ' + (data.upcomingPeriod || '---');
+
+    const resEl = document.getElementById(`pRes_${mode}`);
+    resEl.innerText = data.currentPrediction || 'WAIT...';
+    resEl.className = 'pred-val ' + (data.currentPrediction === 'BIG' ? 'big' : data.currentPrediction === 'SMALL' ? 'small' : '');
+
+    document.getElementById(`pOpps_${mode}`).innerText =
+        'OPPOSITE NUMS: ' + (data.currentOpps && data.currentOpps.length ? data.currentOpps.join(', ') : '---');
+
+    const s = data.stats;
+    const total = s.totalWin + s.totalLoss;
+    const rate = total > 0 ? ((s.totalWin / total) * 100).toFixed(1) : '0.0';
+
+    document.getElementById(`tWin_${mode}`).innerText = s.totalWin;
+    document.getElementById(`tLoss_${mode}`).innerText = s.totalLoss;
+    document.getElementById(`mWin_${mode}`).innerText = s.maxWinStreak;
+    document.getElementById(`mLoss_${mode}`).innerText = s.maxLossStreak;
+    document.getElementById(`rate_${mode}`).innerText = `${rate}% (${total})`;
+}
+
+function renderHistory() {
+    if (!latestData) return;
+    const list = latestData.modes[activeTab].history || [];
+    const renderKey = `${activeTab}_${list.length}_${list[0]?.period || ''}`;
+    if (renderKey === lastRenderedKey) return;
+    lastRenderedKey = renderKey;
+
+    const tbody = document.getElementById('historyBody');
+    document.getElementById('historyCountLabel').innerText = `Showing All ${list.length} Records (Unlimited)`;
+
+    if (list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="empty-msg">No completed rounds yet. Waiting for next period...</td></tr>';
+        return;
+    }
+
+    const rows = [];
+    for (let i = 0; i < list.length; i++) {
+        const item = list[i];
+        const serial = list.length - i;
+        const isWin = item.status === 'WIN';
+        rows.push(`<tr>
+            <td>${serial}</td>
+            <td style="font-family:monospace;">${item.period}</td>
+            <td><b>${item.prediction}</b></td>
+            <td style="color:#ffea00;">${item.opps.join(', ')}</td>
+            <td><b>${item.actualNum}</b> (${item.actualSize})</td>
+            <td class="${isWin ? 'status-win' : 'status-loss'}">${isWin ? 'WIN 🐯' : 'LOSS 🖤'}</td>
+            <td style="color:#888;">${item.time || ''}</td>
+        </tr>`);
+    }
+    tbody.innerHTML = rows.join('');
+}
+
+async function fetchState() {
+    try {
+        const res = await fetch('/api/state?ts=' + Date.now());
+        if (!res.ok) throw new Error('Server error');
+        const json = await res.json();
+        latestData = json;
+
+        document.getElementById('serverStatus').innerText =
+            `BACKGROUND ENGINE LIVE • UPTIME: ${formatUptime(json.uptimeSeconds)} • IST: ${json.serverTime}`;
+
+        updateModeCard('30s', json.modes['30s']);
+        updateModeCard('1m', json.modes['1m']);
+
+        document.getElementById('tab30s').innerText = `30S History (${json.modes['30s'].history.length})`;
+        document.getElementById('tab1m').innerText = `1M History (${json.modes['1m'].history.length})`;
+
+        renderHistory();
+    } catch (e) {
+        document.getElementById('serverStatus').innerText = 'RECONNECTING TO SERVER...';
+    }
+}
+
+async function resetCurrentMode() {
+    if (!confirm(`Kya aap ${activeTab.toUpperCase()} ki saari history aur stats reset karna chahte hain?`)) return;
+    await fetch(`/api/reset/${activeTab}`, { method: 'POST' });
+    lastRenderedKey = '';
+    fetchState();
+}
+
+fetchState();
+setInterval(fetchState, 2000);
+</script>
+</body>
+  </html>
+  

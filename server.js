@@ -13,9 +13,6 @@ if (!fs.existsSync(DATA_DIR)) {
     fs.mkdirSync(DATA_DIR, { recursive: true });
 }
 
-const B_POOL = [5, 6, 7, 8, 9];
-const S_POOL = [0, 1, 2, 3, 4];
-
 const APIS = {
     '30s': 'https://draw.ar-lottery01.com/WinGo/WinGo_30S/GetHistoryIssuePage.json',
     '1m': 'https://draw.ar-lottery01.com/WinGo/WinGo_1M/GetHistoryIssuePage.json'
@@ -26,7 +23,6 @@ function createEmptyModeState() {
         lastIssueId: null,
         upcomingPeriod: null,
         currentPrediction: null,
-        currentOpps: [],
         stats: {
             totalWin: 0,
             totalLoss: 0,
@@ -78,15 +74,6 @@ const fetching = {
     '1m': false
 };
 
-function pickTwoRandom(pool) {
-    const copy = [...pool];
-    for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
-    }
-    return copy.slice(0, 2);
-}
-
 async function pollMode(mode) {
     if (fetching[mode]) return;
     fetching[mode] = true;
@@ -107,13 +94,13 @@ async function pollMode(mode) {
         const m = state[mode];
 
         if (m.lastIssueId !== latest.issueNumber) {
-            // Evaluate previously predicted period if it exists in API list
+            // Sirf BIG/SMALL match par WIN/LOSS check hoga
             if (m.upcomingPeriod && m.currentPrediction) {
                 const matchedResult = list.find(item => item.issueNumber === m.upcomingPeriod);
                 if (matchedResult) {
                     const actualNum = parseInt(matchedResult.number, 10);
                     const actualSize = actualNum >= 5 ? 'BIG' : 'SMALL';
-                    const isWin = (m.currentPrediction === actualSize) || m.currentOpps.includes(actualNum);
+                    const isWin = (m.currentPrediction === actualSize);
 
                     if (isWin) {
                         m.stats.totalWin += 1;
@@ -131,11 +118,9 @@ async function pollMode(mode) {
                         }
                     }
 
-                    // Push to front (newest first), NO limit on array size
                     m.history.unshift({
                         period: matchedResult.issueNumber,
                         prediction: m.currentPrediction,
-                        opps: [...m.currentOpps],
                         actualNum,
                         actualSize,
                         status: isWin ? 'WIN' : 'LOSS',
@@ -147,16 +132,14 @@ async function pollMode(mode) {
                 }
             }
 
-            // Generate next prediction using last 5 majority rule
+            // Next BIG/SMALL prediction (last 5 majority rule)
             const last5 = list.slice(0, 5).map(x => parseInt(x.number, 10) >= 5 ? 'BIG' : 'SMALL');
             const bigCount = last5.filter(x => x === 'BIG').length;
             const nextPred = bigCount > 2 ? 'BIG' : 'SMALL';
-            const oppPool = nextPred === 'BIG' ? S_POOL : B_POOL;
 
             m.lastIssueId = latest.issueNumber;
             m.upcomingPeriod = (BigInt(latest.issueNumber) + 1n).toString();
             m.currentPrediction = nextPred;
-            m.currentOpps = pickTwoRandom(oppPool);
 
             saveState(mode);
         }
@@ -167,13 +150,12 @@ async function pollMode(mode) {
     }
 }
 
-// Start 24/7 background loops immediately on server startup
+// 24/7 background loops
 pollMode('30s');
 pollMode('1m');
 setInterval(() => pollMode('30s'), 2000);
 setInterval(() => pollMode('1m'), 3000);
 
-// API Endpoints
 app.get('/api/state', (req, res) => {
     res.json({
         serverTime: new Date().toLocaleTimeString('en-IN', {
@@ -185,7 +167,6 @@ app.get('/api/state', (req, res) => {
     });
 });
 
-// Keep-alive endpoint for 5-minute cron jobs (e.g. Render.com)
 app.get('/api/ping', (req, res) => {
     res.json({
         status: 'alive',
@@ -195,7 +176,6 @@ app.get('/api/ping', (req, res) => {
     });
 });
 
-// Optional reset endpoint
 app.post('/api/reset/:mode', (req, res) => {
     const mode = req.params.mode;
     if (mode !== '30s' && mode !== '1m') {

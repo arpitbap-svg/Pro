@@ -402,7 +402,16 @@
       streakEl.style.color = '#B45309';
     }
 
-    const hist = data.history || [];
+    const activePeriod = String(data.currentPeriod || '');
+    let pendingShown = false;
+    const hist = (data.history || []).filter(r => {
+      if (r.status === 'PENDING') {
+        if (String(r.period) !== activePeriod || pendingShown) return false;
+        pendingShown = true;
+      }
+      return true;
+    });
+
     document.getElementById('history-count').innerText = `${hist.length} Records`;
     const tbody = document.getElementById('history-tbody');
 
@@ -453,7 +462,6 @@
     } catch (e) {}
   }
 
-  // Real-time Server-Sent Events (SSE) for instant 0ms push updates
   function connectSSE() {
     const evtSource = new EventSource('/api/stream');
 
@@ -496,10 +504,8 @@
     }
   });
 
-  // High-precision 250ms UI clock synced with server time
   setInterval(updateSyncedClock, 250);
 
-  // Initial fetch + SSE stream start
   fetchStateFallback();
   connectSSE();
 </script>

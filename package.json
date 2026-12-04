@@ -1,15 +1,15 @@
 {
-  "name": "fab-vip-24x7-predictor",
-  "version": "1.0.0",
-  "description": "24/7 Background WinGo 30S & 1M Prediction Server with Unlimited History",
+  "name": "wingo-30s-24x7-predictor",
+  "version": "1.1.0",
+  "description": "Zero-delay 24/7 background WinGo 30s multi-logic predictor with SSE instant push, history, win/loss, and max streaks for Render",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
   },
+  "dependencies": {
+    "express": "^4.19.2"
+  },
   "engines": {
     "node": ">=18.0.0"
-  },
-  "dependencies": {
-    "express": "^4.18.2"
   }
 }

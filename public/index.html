@@ -135,10 +135,16 @@
     .consensus-strip { margin-top: 10px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
     .mini-logic {
       background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px;
-      padding: 5px 2px; text-align: center; font-size: 10px;
+      padding: 5px 2px; text-align: center; font-size: 10px; cursor: pointer;
+      transition: all 0.15s;
+    }
+    .mini-logic.active-mini {
+      border-color: var(--primary);
+      background: var(--faint);
     }
     .mini-logic span { display: block; color: var(--muted); font-weight: 700; font-size: 9px; }
-    .mini-logic strong { font-weight: 800; font-size: 11px; }
+    .mini-logic strong { font-weight: 800; font-size: 11px; display: block; }
+    .mini-logic small { font-size: 8.5px; color: var(--muted); font-weight: 700; display: block; }
 
     .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .stat-box {
@@ -198,7 +204,7 @@
   <div class="header">
     <div>
       <h1>WINGO 30S 24/7</h1>
-      <span>Zero-Delay Stream • Render Background Engine</span>
+      <span>Zero-Delay Stream • Per-Logic 24/7 Engine</span>
     </div>
     <div class="live-pill">
       <div class="dot"></div>
@@ -249,22 +255,22 @@
       </div>
 
       <div class="section-label" style="margin-top:12px; margin-bottom:5px;">
-        <span>All 5 Logics Live Output</span>
-        <span>Zero-Delay Push</span>
+        <span>All 5 Logics (24/7 Background)</span>
+        <span>W / L Summary</span>
       </div>
       <div class="consensus-strip" id="all-logics-strip">
-        <div class="mini-logic"><span>S1</span><strong>-</strong></div>
-        <div class="mini-logic"><span>S2</span><strong>-</strong></div>
-        <div class="mini-logic"><span>S3</span><strong>-</strong></div>
-        <div class="mini-logic"><span>PRO</span><strong>-</strong></div>
-        <div class="mini-logic"><span>AI</span><strong>-</strong></div>
+        <div class="mini-logic"><span>S1</span><strong>-</strong><small>0W/0L</small></div>
+        <div class="mini-logic"><span>S2</span><strong>-</strong><small>0W/0L</small></div>
+        <div class="mini-logic"><span>S3</span><strong>-</strong><small>0W/0L</small></div>
+        <div class="mini-logic"><span>PRO</span><strong>-</strong><small>0W/0L</small></div>
+        <div class="mini-logic"><span>AI</span><strong>-</strong><small>0W/0L</small></div>
       </div>
     </div>
 
     <div class="card">
       <div class="section-label">
-        <span>Performance & Streak Stats</span>
-        <button class="reset-btn" id="reset-stats-btn">Reset Stats</button>
+        <span id="stats-heading-logic">PRO Stats & Streaks</span>
+        <button class="reset-btn" id="reset-stats-btn">Reset Logic</button>
       </div>
       <div class="stats-grid">
         <div class="stat-box stat-win"><span>Total Win</span><strong id="stat-win">0</strong></div>
@@ -278,8 +284,8 @@
 
     <div class="card">
       <div class="section-label">
-        <span>24/7 Prediction & 30s History</span>
-        <span id="history-count">0 Records</span>
+        <span id="history-heading-logic">PRO Saved Predictions</span>
+        <span id="history-count">0 Saved</span>
       </div>
       <div class="history-wrap">
         <table>
@@ -293,14 +299,14 @@
             </tr>
           </thead>
           <tbody id="history-tbody">
-            <tr><td colspan="5" style="color:var(--muted); padding:16px;">Syncing server history...</td></tr>
+            <tr><td colspan="5" style="color:var(--muted); padding:16px;">Waiting for predictions...</td></tr>
           </tbody>
         </table>
       </div>
     </div>
 
     <div class="bg-note" id="bg-sync-info">
-      Predictions push instantly via real-time stream and run 24/7 on Render even when browser is closed.
+      All 5 logics run 24/7 in background on server even when switched or when browser is closed.
     </div>
 
     <div class="footer-credit">this web is made by arpit</div>
@@ -317,6 +323,7 @@
   };
 
   let lastRenderedPeriod = '';
+  let lastRenderedLogic = '';
   let serverClockOffsetMs = 0;
 
   function getBallClass(num) {
@@ -334,6 +341,17 @@
     document.getElementById('timer-display').innerText = `00:${sec < 10 ? '0' + sec : sec}`;
   }
 
+  async function switchLogic(logicCode) {
+    const res = await fetch('/api/logic', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ logic: logicCode })
+    });
+    if (res.ok) {
+      renderUI(await res.json());
+    }
+  }
+
   function renderUI(data) {
     if (!data || !data.ok) return;
 
@@ -348,9 +366,15 @@
     });
     document.getElementById('active-logic-tag').innerText = logic === 'PRO' ? 'PRO REX' : logic;
     document.getElementById('logic-desc').innerHTML = LOGIC_INFO[logic] || '';
+    document.getElementById('stats-heading-logic').innerText = `${logic} Stats & Streaks`;
+    document.getElementById('history-heading-logic').innerText = `${logic} Saved Predictions`;
 
-    const isPeriodSwitch = lastRenderedPeriod && lastRenderedPeriod !== data.currentPeriod;
+    const isSwitch =
+      (lastRenderedPeriod && lastRenderedPeriod !== data.currentPeriod) ||
+      (lastRenderedLogic && lastRenderedLogic !== logic);
+
     lastRenderedPeriod = data.currentPeriod || '';
+    lastRenderedLogic = logic;
     document.getElementById('period-display').innerText = data.currentPeriod || '--';
 
     const pred = data.prediction || {};
@@ -364,24 +388,32 @@
     predColEl.innerText = pred.predCol || '--';
     predColEl.className = 'val ' + ((pred.predCol || '').includes('GREEN') ? 'val-green' : 'val-red');
 
-    if (isPeriodSwitch) {
+    if (isSwitch) {
       document.querySelectorAll('#pred-cards-row .pred-tile').forEach(tile => {
         tile.classList.add('flash');
-        setTimeout(() => tile.classList.remove('flash'), 250);
+        setTimeout(() => tile.classList.remove('flash'), 220);
       });
     }
 
     const allLogics = data.allLogics || {};
-    document.getElementById('all-logics-strip').innerHTML = ['S1', 'S2', 'S3', 'PRO', 'AI'].map(key => {
+    const allLogicStats = data.allLogicStats || {};
+    const stripEl = document.getElementById('all-logics-strip');
+    stripEl.innerHTML = ['S1', 'S2', 'S3', 'PRO', 'AI'].map(key => {
       const item = allLogics[key] || { bs: '-', num: '-' };
+      const lStat = allLogicStats[key] || { win: 0, loss: 0 };
       const col = item.bs === 'BIG' ? 'color:var(--amber)' : 'color:var(--blue)';
       return `
-        <div class="mini-logic" style="${key === logic ? 'border-color:var(--primary); background:var(--faint);' : ''}">
+        <div class="mini-logic ${key === logic ? 'active-mini' : ''}" data-mini-logic="${key}">
           <span>${key}</span>
           <strong style="${col}">${item.bs[0]} (${item.num})</strong>
+          <small>${lStat.win}W/${lStat.loss}L</small>
         </div>
       `;
     }).join('');
+
+    stripEl.querySelectorAll('.mini-logic').forEach(el => {
+      el.addEventListener('click', () => switchLogic(el.dataset.miniLogic));
+    });
 
     const st = data.stats || {};
     document.getElementById('stat-win').innerText = st.win ?? 0;
@@ -405,6 +437,7 @@
     const activePeriod = String(data.currentPeriod || '');
     let pendingShown = false;
     const hist = (data.history || []).filter(r => {
+      if (r.predBS === '-' || !r.predBS) return false;
       if (r.status === 'PENDING') {
         if (String(r.period) !== activePeriod || pendingShown) return false;
         pendingShown = true;
@@ -412,17 +445,15 @@
       return true;
     });
 
-    document.getElementById('history-count').innerText = `${hist.length} Records`;
+    document.getElementById('history-count').innerText = `${hist.length} Saved`;
     const tbody = document.getElementById('history-tbody');
 
     if (hist.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="5" style="color:var(--muted); padding:16px;">No records yet.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="5" style="color:var(--muted); padding:16px;">No saved predictions yet.</td></tr>';
     } else {
       tbody.innerHTML = hist.map(r => {
         const shortPeriod = r.period.length > 6 ? '••' + r.period.slice(-6) : r.period;
-        const predHtml = r.predBS === '-'
-          ? '<span style="color:var(--muted)">—</span>'
-          : `<span class="badge ${r.predBS === 'BIG' ? 'b-big' : 'b-small'}">${r.predBS} (${r.predNum})</span>`;
+        const predHtml = `<span class="badge ${r.predBS === 'BIG' ? 'b-big' : 'b-small'}">${r.predBS} (${r.predNum})</span>`;
 
         const actualHtml = r.actualNum === null || r.actualNum === undefined
           ? '<span style="color:var(--muted)">Waiting...</span>'
@@ -431,8 +462,7 @@
         let statusHtml = '';
         if (r.status === 'WIN') statusHtml = '<span class="badge b-win">WIN</span>';
         else if (r.status === 'LOSS') statusHtml = '<span class="badge b-loss">LOSS</span>';
-        else if (r.status === 'PENDING') statusHtml = '<span class="badge b-pend">PENDING</span>';
-        else statusHtml = '<span style="font-size:10px; color:var(--muted);">HISTORY</span>';
+        else statusHtml = '<span class="badge b-pend">PENDING</span>';
 
         return `
           <tr>
@@ -449,7 +479,7 @@
     if (data.lastApiSyncAt) {
       const t = new Date(data.lastApiSyncAt).toLocaleTimeString();
       document.getElementById('bg-sync-info').innerText =
-        `Zero-Delay Stream Active • Last 30s API Sync: ${t} • Runs 24/7 in background.`;
+        `All 5 Logics Active 24/7 • Last 30s API Sync: ${t} • Viewing ${logic}`;
     }
   }
 
@@ -485,20 +515,15 @@
   }
 
   document.querySelectorAll('.logic-btn').forEach(btn => {
-    btn.addEventListener('click', async () => {
-      const res = await fetch('/api/logic', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ logic: btn.dataset.logic })
-      });
-      if (res.ok) {
-        renderUI(await res.json());
-      }
-    });
+    btn.addEventListener('click', () => switchLogic(btn.dataset.logic));
   });
 
   document.getElementById('reset-stats-btn').addEventListener('click', async () => {
-    const res = await fetch('/api/reset', { method: 'POST' });
+    const res = await fetch('/api/reset', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ all: false })
+    });
     if (res.ok) {
       renderUI(await res.json());
     }

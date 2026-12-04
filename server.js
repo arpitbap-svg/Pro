@@ -6,10 +6,8 @@ const PORT = process.env.PORT || 3000;
 
 const API_30S = 'https://draw.ar-lottery01.com/WinGo/WinGo_30S/GetHistoryIssuePage.json';
 
-// Connected SSE clients for zero-delay push updates
 const sseClients = new Set();
 
-// Persistent in-memory 24/7 state
 const state = {
   selectedLogic: 'PRO',
   currentTargetPeriod: '',
@@ -33,7 +31,11 @@ function getUtc30sClock() {
   const year = d.getUTCFullYear();
   const month = String(d.getUTCMonth() + 1).padStart(2, '0');
   const day = String(d.getUTCDate()).padStart(2, '0');
-  const totalMsToday = (d.getUTCHours() * 3600000) + (d.getUTCMinutes() * 60000) + (d.getUTCSeconds() * 1000) + d.getUTCMilliseconds();
+  const totalMsToday =
+    (d.getUTCHours() * 3600000) +
+    (d.getUTCMinutes() * 60000) +
+    (d.getUTCSeconds() * 1000) +
+    d.getUTCMilliseconds();
   const periodCount = Math.floor(totalMsToday / 30000) + 1;
   const remainingMs = 30000 - (totalMsToday % 30000);
   const remaining = Math.max(1, Math.ceil(remainingMs / 1000));
@@ -47,22 +49,16 @@ function calculateAllLogics(periodStr, dataList) {
   const n2 = dataList[1] ? (parseInt(dataList[1].number, 10) || 0) : 0;
   const n3 = dataList[2] ? (parseInt(dataList[2].number, 10) || 0) : 0;
 
-  // S1: Pattern + Momentum
   const s1Big = ((n1 + n2 + n3) + periodNum) % 2 === 0;
-
-  // S2: Reversal Logic
   const s2Big = (((periodNum * 2) + n1 - n2) % 2 !== 0);
 
-  // S3: Digit Sum Matrix
   const sumDigits = String(periodNum).split('').reduce((a, b) => a + parseInt(b, 10), 0);
   const prevSum = String(n1 + n2).split('').reduce((a, b) => a + parseInt(b, 10), 0);
   const s3Big = ((sumDigits + prevSum) % 2 === 0);
 
-  // PRO REX: High Accuracy Weighted Formula
   const weightedSum = (n1 * 4) + (n2 * 2) + n3 + (periodNum * 3);
   const proBig = (weightedSum % 2 !== 0);
 
-  // AI Hash Engine
   const aiHash = (periodNum * 13 + 4 * 7) % 100;
   const aiBig = aiHash > 49;
 
@@ -128,66 +124,111 @@ async function fetch30sHistory() {
   }
 }
 
-function evaluateCompletedPredictions(apiList) {
-  if (!apiList || apiList.length === 0) return false;
+function recalculateStatsFromMap() {
+  let wins = 0;
+  let losses = 0;
+  let curW = 0;
+  let curL = 0;
+  let maxW = 0;
+  let maxL = 0;
 
-  const apiMap = {};
-  for (const item of apiList) {
-    if (item && item.issueNumber !== undefined) {
-      apiMap[String(item.issueNumber)] = parseInt(item.number, 10);
-    }
-  }
-
-  let changed = false;
   const sortedPeriods = Object.keys(state.predictionsMap).sort();
   for (const p of sortedPeriods) {
     const rec = state.predictionsMap[p];
-    if (rec && rec.status === 'PENDING' && apiMap[p] !== undefined && !Number.isNaN(apiMap[p])) {
-      const actualNum = apiMap[p];
-      const actualBS = actualNum >= 5 ? 'BIG' : 'SMALL';
-      rec.actualNum = actualNum;
-      rec.actualBS = actualBS;
+    if (!rec) continue;
+    if (rec.status === 'WIN') {
+      wins++;
+      curW++;
+      curL = 0;
+      if (curW > maxW) maxW = curW;
+    } else if (rec.status === 'LOSS') {
+      losses++;
+      curL++;
+      curW = 0;
+      if (curL > maxL) maxL = curL;
+    }
+  }
 
-      if (rec.predBS === actualBS) {
-        rec.status = 'WIN';
-        state.winCount++;
-        state.curWinStreak++;
-        state.curLossStreak = 0;
-        if (state.curWinStreak > state.maxWinStreak) {
-          state.maxWinStreak = state.curWinStreak;
-        }
-      } else {
-        rec.status = 'LOSS';
-        state.lossCount++;
-        state.curLossStreak++;
-        state.curWinStreak = 0;
-        if (state.curLossStreak > state.maxLossStreak) {
-          state.maxLossStreak = state.curLossStreak;
+  state.winCount = wins;
+  state.lossCount = losses;
+  state.curWinStreak = curW;
+  state.curLossStreak = curL;
+  state.maxWinStreak = maxW;
+  state.maxLossStreak = maxL;
+}
+
+function reconcileWithApi(apiList, activePeriod = '') {
+  let changed = false;
+  const activeStr = String(activePeriod || '');
+
+  const apiMap = {};
+  if (Array.isArray(apiList)) {
+    for (const item of apiList) {
+      if (item && item.issueNumber !== undefined) {
+        const numVal = parseInt(item.number, 10);
+        if (!Number.isNaN(numVal)) {
+          apiMap[String(item.issueNumber)] = numVal;
         }
       }
+    }
+  }
+
+  for (const [p, rec] of Object.entries(state.predictionsMap)) {
+    const strP = String(p);
+    if (!rec) continue;
+
+    if (apiMap[strP] !== undefined) {
+      const actualNum = apiMap[strP];
+      const actualBS = actualNum >= 5 ? 'BIG' : 'SMALL';
+      const newStatus = rec.predBS === actualBS ? 'WIN' : 'LOSS';
+      if (rec.status !== newStatus || rec.actualNum !== actualNum || rec.actualBS !== actualBS) {
+        rec.actualNum = actualNum;
+        rec.actualBS = actualBS;
+        rec.status = newStatus;
+        changed = true;
+      }
+    } else if (strP !== activeStr) {
+      delete state.predictionsMap[strP];
       changed = true;
     }
   }
 
   const allKeys = Object.keys(state.predictionsMap).sort();
-  if (allKeys.length > 300) {
-    const removeCount = allKeys.length - 300;
+  if (allKeys.length > 200) {
+    const removeCount = allKeys.length - 200;
     for (let i = 0; i < removeCount; i++) {
       delete state.predictionsMap[allKeys[i]];
+      changed = true;
     }
+  }
+
+  if (changed) {
+    recalculateStatsFromMap();
   }
 
   return changed;
 }
 
-function ensurePredictionForPeriod(periodStr, forceRecalc = false) {
+function setOnlyCurrentPendingPrediction(periodStr, forceRecalc = false) {
   if (!periodStr) return false;
-  const allResults = calculateAllLogics(periodStr, state.latestApiList);
-  const chosen = allResults[state.selectedLogic] || allResults.PRO;
+  const targetStr = String(periodStr);
+  let changed = false;
 
-  if (!state.predictionsMap[periodStr] || (state.predictionsMap[periodStr].status === 'PENDING' && forceRecalc)) {
-    state.predictionsMap[periodStr] = {
-      period: String(periodStr),
+  for (const [p, rec] of Object.entries(state.predictionsMap)) {
+    const strP = String(p);
+    if (strP !== targetStr && rec && rec.status === 'PENDING') {
+      delete state.predictionsMap[strP];
+      changed = true;
+    }
+  }
+
+  const allResults = calculateAllLogics(targetStr, state.latestApiList);
+  const chosen = allResults[state.selectedLogic] || allResults.PRO;
+  const existing = state.predictionsMap[targetStr];
+
+  if (!existing || (existing.status === 'PENDING' && forceRecalc)) {
+    state.predictionsMap[targetStr] = {
+      period: targetStr,
       logic: state.selectedLogic,
       predBS: chosen.bs,
       predNum: chosen.num,
@@ -197,26 +238,34 @@ function ensurePredictionForPeriod(periodStr, forceRecalc = false) {
       status: 'PENDING',
       createdAt: new Date().toISOString()
     };
-    return true;
+    changed = true;
   }
-  return false;
+
+  return changed;
 }
 
-// Instant transition at exact 30s mark without waiting for slow API
-function handleInstantRollover(utcPeriod) {
-  let nextPeriod = utcPeriod;
-  if (state.currentTargetPeriod) {
+function computeAuthoritativePeriod(list) {
+  const { utcPeriod } = getUtc30sClock();
+  if (Array.isArray(list) && list.length > 0 && list[0].issueNumber) {
     try {
-      const incremented = (BigInt(state.currentTargetPeriod) + 1n).toString();
-      if (incremented > utcPeriod) {
-        nextPeriod = incremented;
+      const apiNext = (BigInt(String(list[0].issueNumber)) + 1n).toString();
+      const diff = Number(BigInt(apiNext) - BigInt(utcPeriod));
+      if (diff >= -1 && diff <= 1) {
+        return apiNext;
       }
     } catch (e) {}
   }
+  return utcPeriod;
+}
 
-  if (state.currentTargetPeriod !== nextPeriod) {
-    state.currentTargetPeriod = nextPeriod;
-    ensurePredictionForPeriod(nextPeriod, false);
+function handleInstantRollover(utcPeriod) {
+  const nextPeriod = computeAuthoritativePeriod(state.latestApiList) || utcPeriod;
+  const finalPeriod = BigInt(nextPeriod) >= BigInt(utcPeriod) ? nextPeriod : utcPeriod;
+
+  if (state.currentTargetPeriod !== finalPeriod) {
+    state.currentTargetPeriod = finalPeriod;
+    reconcileWithApi(state.latestApiList, finalPeriod);
+    setOnlyCurrentPendingPrediction(finalPeriod, false);
     broadcastState();
   }
 }
@@ -227,24 +276,14 @@ async function runBackgroundCycle() {
   try {
     state.lastTickAt = new Date().toISOString();
     const { list, isNewResult } = await fetch30sHistory();
-    const evalChanged = evaluateCompletedPredictions(list);
-
-    let nextPeriod = '';
-    if (list.length > 0 && list[0].issueNumber) {
-      try {
-        nextPeriod = (BigInt(String(list[0].issueNumber)) + 1n).toString();
-      } catch (e) {
-        nextPeriod = getUtc30sClock().utcPeriod;
-      }
-    } else {
-      nextPeriod = getUtc30sClock().utcPeriod;
-    }
+    const nextPeriod = computeAuthoritativePeriod(list);
+    const recChanged = reconcileWithApi(list, nextPeriod);
 
     const periodChanged = state.currentTargetPeriod !== nextPeriod;
     state.currentTargetPeriod = nextPeriod;
-    const predCreated = ensurePredictionForPeriod(nextPeriod, isNewResult);
+    const predChanged = setOnlyCurrentPendingPrediction(nextPeriod, isNewResult);
 
-    if (isNewResult || evalChanged || periodChanged || predCreated) {
+    if (isNewResult || recChanged || periodChanged || predChanged) {
       broadcastState();
     }
   } finally {
@@ -254,14 +293,16 @@ async function runBackgroundCycle() {
 
 function buildPayload() {
   const { utcPeriod, remaining, remainingMs, serverNowMs } = getUtc30sClock();
-  const targetPeriod = state.currentTargetPeriod || utcPeriod;
+  const targetPeriod = String(state.currentTargetPeriod || utcPeriod);
   const allResults = calculateAllLogics(targetPeriod, state.latestApiList);
-  const activePred = state.predictionsMap[targetPeriod] || {
+
+  const rawActive = state.predictionsMap[targetPeriod];
+  const activePred = {
     period: targetPeriod,
-    logic: state.selectedLogic,
-    predBS: allResults[state.selectedLogic].bs,
-    predNum: allResults[state.selectedLogic].num,
-    predCol: allResults[state.selectedLogic].color,
+    logic: rawActive?.logic || state.selectedLogic,
+    predBS: rawActive?.predBS || allResults[state.selectedLogic].bs,
+    predNum: rawActive?.predNum !== undefined ? rawActive.predNum : allResults[state.selectedLogic].num,
+    predCol: rawActive?.predCol || allResults[state.selectedLogic].color,
     actualNum: null,
     actualBS: null,
     status: 'PENDING'
@@ -270,14 +311,30 @@ function buildPayload() {
   const rows = [];
   const seen = new Set();
 
-  Object.keys(state.predictionsMap).sort().reverse().forEach((p) => {
-    seen.add(p);
-    rows.push(state.predictionsMap[p]);
-  });
+  seen.add(targetPeriod);
+  rows.push(activePred);
+
+  Object.keys(state.predictionsMap)
+    .sort((a, b) => {
+      try {
+        return BigInt(b) > BigInt(a) ? 1 : BigInt(b) < BigInt(a) ? -1 : 0;
+      } catch (e) {
+        return b.localeCompare(a);
+      }
+    })
+    .forEach((p) => {
+      const strP = String(p);
+      if (seen.has(strP)) return;
+      const rec = state.predictionsMap[strP];
+      if (!rec || rec.status === 'PENDING') return;
+      seen.add(strP);
+      rows.push(rec);
+    });
 
   state.latestApiList.forEach((item) => {
     const p = String(item.issueNumber);
     if (!seen.has(p)) {
+      seen.add(p);
       const num = parseInt(item.number, 10);
       rows.push({
         period: p,
@@ -327,7 +384,6 @@ app.get('/ping', (req, res) => {
   res.status(200).json({ status: 'alive', time: new Date().toISOString() });
 });
 
-// Zero-delay Real-time Server-Sent Events (SSE) stream
 app.get('/api/stream', (req, res) => {
   res.setHeader('Content-Type', 'text/event-stream');
   res.setHeader('Cache-Control', 'no-cache, no-transform');
@@ -367,7 +423,7 @@ app.post('/api/logic', (req, res) => {
   }
   state.selectedLogic = logic;
   if (state.currentTargetPeriod) {
-    ensurePredictionForPeriod(state.currentTargetPeriod, true);
+    setOnlyCurrentPendingPrediction(state.currentTargetPeriod, true);
   }
   broadcastState();
   res.json(buildPayload());
@@ -381,32 +437,29 @@ app.post('/api/reset', (req, res) => {
   state.maxWinStreak = 0;
   state.maxLossStreak = 0;
   state.predictionsMap = {};
-  if (state.currentTargetPeriod) {
-    ensurePredictionForPeriod(state.currentTargetPeriod, true);
-  }
+
+  const activePeriod = state.currentTargetPeriod || computeAuthoritativePeriod(state.latestApiList);
+  state.currentTargetPeriod = activePeriod;
+  setOnlyCurrentPendingPrediction(activePeriod, true);
+
   broadcastState();
   res.json(buildPayload());
 });
 
-// Start 24/7 zero-delay loop immediately on boot
 state.lastUtcPeriod = getUtc30sClock().utcPeriod;
 runBackgroundCycle();
 
-// Check every 200ms for exact 00:00 rollover -> instant 0ms prediction switch + immediate API bursts
 setInterval(() => {
   const { utcPeriod } = getUtc30sClock();
   if (utcPeriod !== state.lastUtcPeriod) {
     state.lastUtcPeriod = utcPeriod;
-    // 1. Instant zero-delay switch to next period prediction
     handleInstantRollover(utcPeriod);
-    // 2. Rapid API sync bursts at 300ms, 1000ms, 2000ms to catch official result ASAP
     setTimeout(() => runBackgroundCycle(), 300);
     setTimeout(() => runBackgroundCycle(), 1000);
     setTimeout(() => runBackgroundCycle(), 2000);
   }
 }, 200);
 
-// Fast background sync every 1.5 seconds
 setInterval(() => {
   runBackgroundCycle();
 }, 1500);

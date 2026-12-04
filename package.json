@@ -1,7 +1,7 @@
 {
   "name": "wingo-30s-24x7-predictor",
-  "version": "1.3.0",
-  "description": "Zero-delay 24/7 background WinGo 30s multi-logic predictor with single active PENDING row and clean result reconciliation",
+  "version": "1.4.0",
+  "description": "Zero-delay 24/7 background WinGo 30s multi-logic predictor with per-logic history, win/loss, and max streaks",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"

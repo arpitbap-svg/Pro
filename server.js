@@ -24,7 +24,6 @@ function createEmptyLogicStore() {
 const state = {
   selectedLogic: 'PRO',
   currentTargetPeriod: '',
-  lastUtcPeriod: '',
   latestApiList: [],
   logicStores: {
     S1: createEmptyLogicStore(),
@@ -41,19 +40,24 @@ const state = {
 function getUtc30sClock() {
   const now = Date.now();
   const d = new Date(now);
-  const year = d.getUTCFullYear();
-  const month = String(d.getUTCMonth() + 1).padStart(2, '0');
-  const day = String(d.getUTCDate()).padStart(2, '0');
   const totalMsToday =
     (d.getUTCHours() * 3600000) +
     (d.getUTCMinutes() * 60000) +
     (d.getUTCSeconds() * 1000) +
     d.getUTCMilliseconds();
-  const periodCount = Math.floor(totalMsToday / 30000) + 1;
   const remainingMs = 30000 - (totalMsToday % 30000);
   const remaining = Math.max(1, Math.ceil(remainingMs / 1000));
-  const utcPeriod = `${year}${month}${day}${String(periodCount).padStart(4, '0')}`;
-  return { utcPeriod, remaining, remainingMs, serverNowMs: now };
+  return { remaining, remainingMs, serverNowMs: now };
+}
+
+function comparePeriodAsc(a, b) {
+  try {
+    const ba = BigInt(String(a));
+    const bb = BigInt(String(b));
+    return ba > bb ? 1 : ba < bb ? -1 : 0;
+  } catch (e) {
+    return String(a).localeCompare(String(b));
+  }
 }
 
 function calculateAllLogics(periodStr, dataList) {
@@ -62,16 +66,22 @@ function calculateAllLogics(periodStr, dataList) {
   const n2 = dataList[1] ? (parseInt(dataList[1].number, 10) || 0) : 0;
   const n3 = dataList[2] ? (parseInt(dataList[2].number, 10) || 0) : 0;
 
+  // S1: Pattern + Momentum
   const s1Big = ((n1 + n2 + n3) + periodNum) % 2 === 0;
+
+  // S2: Reversal Logic
   const s2Big = (((periodNum * 2) + n1 - n2) % 2 !== 0);
 
+  // S3: Digit Sum Matrix
   const sumDigits = String(periodNum).split('').reduce((a, b) => a + parseInt(b, 10), 0);
   const prevSum = String(n1 + n2).split('').reduce((a, b) => a + parseInt(b, 10), 0);
   const s3Big = ((sumDigits + prevSum) % 2 === 0);
 
+  // PRO REX: High Accuracy Weighted Formula
   const weightedSum = (n1 * 4) + (n2 * 2) + n3 + (periodNum * 3);
   const proBig = (weightedSum % 2 !== 0);
 
+  // AI Hash Engine
   const aiHash = (periodNum * 13 + 4 * 7) % 100;
   const aiBig = aiHash > 49;
 
@@ -129,7 +139,7 @@ async function fetch30sHistory() {
       const newTopIssue = list[0]?.issueNumber;
       state.latestApiList = list;
       state.lastApiSyncAt = new Date().toISOString();
-      return { list, isNewResult: prevTopIssue !== newTopIssue };
+      return { list, isNewResult: String(prevTopIssue || '') !== String(newTopIssue || '') };
     }
     return { list: state.latestApiList, isNewResult: false };
   } catch (err) {
@@ -148,13 +158,7 @@ function recalculateLogicStats(logicKey) {
   let maxW = 0;
   let maxL = 0;
 
-  const sortedPeriods = Object.keys(store.predictionsMap).sort((a, b) => {
-    try {
-      return BigInt(a) > BigInt(b) ? 1 : BigInt(a) < BigInt(b) ? -1 : 0;
-    } catch (e) {
-      return a.localeCompare(b);
-    }
-  });
+  const sortedPeriods = Object.keys(store.predictionsMap).sort(comparePeriodAsc);
 
   for (const p of sortedPeriods) {
     const rec = store.predictionsMap[p];
@@ -194,6 +198,7 @@ function reconcileAllLogicsWithApi(apiList) {
   }
 
   let anyChanged = false;
+  const nowMs = Date.now();
 
   for (const logicKey of LOGICS) {
     const store = state.logicStores[logicKey];
@@ -213,18 +218,20 @@ function reconcileAllLogicsWithApi(apiList) {
           rec.status = newStatus;
           storeChanged = true;
         }
+      } else if (
+        rec.status === 'PENDING' &&
+        strP !== state.currentTargetPeriod &&
+        rec.createdAtMs &&
+        (nowMs - rec.createdAtMs > 10 * 60 * 1000)
+      ) {
+        delete store.predictionsMap[strP];
+        storeChanged = true;
       }
     }
 
-    const allKeys = Object.keys(store.predictionsMap).sort((a, b) => {
-      try {
-        return BigInt(a) > BigInt(b) ? 1 : BigInt(a) < BigInt(b) ? -1 : 0;
-      } catch (e) {
-        return a.localeCompare(b);
-      }
-    });
-    if (allKeys.length > 200) {
-      const removeCount = allKeys.length - 200;
+    const allKeys = Object.keys(store.predictionsMap).sort(comparePeriodAsc);
+    if (allKeys.length > 300) {
+      const removeCount = allKeys.length - 300;
       for (let i = 0; i < removeCount; i++) {
         delete store.predictionsMap[allKeys[i]];
         storeChanged = true;
@@ -240,7 +247,7 @@ function reconcileAllLogicsWithApi(apiList) {
   return anyChanged;
 }
 
-function ensureAllLogicsPredictions(periodStr, forceRecalc = false) {
+function ensureAllLogicsPredictions(periodStr) {
   if (!periodStr) return false;
   const targetStr = String(periodStr);
   const allResults = calculateAllLogics(targetStr, state.latestApiList);
@@ -248,30 +255,8 @@ function ensureAllLogicsPredictions(periodStr, forceRecalc = false) {
 
   for (const logicKey of LOGICS) {
     const store = state.logicStores[logicKey];
-    let storeChanged = false;
-
-    for (const [p, rec] of Object.entries(store.predictionsMap)) {
-      const strP = String(p);
-      if (strP !== targetStr && rec && rec.status === 'PENDING') {
-        const found = state.latestApiList.find(item => String(item.issueNumber) === strP);
-        if (found && !Number.isNaN(parseInt(found.number, 10))) {
-          const actualNum = parseInt(found.number, 10);
-          const actualBS = actualNum >= 5 ? 'BIG' : 'SMALL';
-          rec.actualNum = actualNum;
-          rec.actualBS = actualBS;
-          rec.status = rec.predBS === actualBS ? 'WIN' : 'LOSS';
-          storeChanged = true;
-        } else {
-          delete store.predictionsMap[strP];
-          storeChanged = true;
-        }
-      }
-    }
-
-    const chosen = allResults[logicKey];
-    const existing = store.predictionsMap[targetStr];
-
-    if (!existing) {
+    if (!store.predictionsMap[targetStr]) {
+      const chosen = allResults[logicKey];
       store.predictionsMap[targetStr] = {
         period: targetStr,
         logic: logicKey,
@@ -281,50 +266,14 @@ function ensureAllLogicsPredictions(periodStr, forceRecalc = false) {
         actualNum: null,
         actualBS: null,
         status: 'PENDING',
-        createdAt: new Date().toISOString()
+        createdAt: new Date().toISOString(),
+        createdAtMs: Date.now()
       };
-      storeChanged = true;
-    } else if (existing.status === 'PENDING' && forceRecalc) {
-      existing.logic = logicKey;
-      existing.predBS = chosen.bs;
-      existing.predNum = chosen.num;
-      existing.predCol = chosen.color;
-      storeChanged = true;
-    }
-
-    if (storeChanged) {
-      recalculateLogicStats(logicKey);
       anyChanged = true;
     }
   }
 
   return anyChanged;
-}
-
-function computeAuthoritativePeriod(list) {
-  const { utcPeriod } = getUtc30sClock();
-  if (Array.isArray(list) && list.length > 0 && list[0].issueNumber) {
-    try {
-      const apiNext = (BigInt(String(list[0].issueNumber)) + 1n).toString();
-      const diff = Number(BigInt(apiNext) - BigInt(utcPeriod));
-      if (diff >= -1 && diff <= 1) {
-        return apiNext;
-      }
-    } catch (e) {}
-  }
-  return utcPeriod;
-}
-
-function handleInstantRollover(utcPeriod) {
-  const nextPeriod = computeAuthoritativePeriod(state.latestApiList) || utcPeriod;
-  const finalPeriod = BigInt(nextPeriod) >= BigInt(utcPeriod) ? nextPeriod : utcPeriod;
-
-  if (state.currentTargetPeriod !== finalPeriod) {
-    state.currentTargetPeriod = finalPeriod;
-    reconcileAllLogicsWithApi(state.latestApiList);
-    ensureAllLogicsPredictions(finalPeriod, false);
-    broadcastState();
-  }
 }
 
 async function runBackgroundCycle() {
@@ -333,14 +282,30 @@ async function runBackgroundCycle() {
   try {
     state.lastTickAt = new Date().toISOString();
     const { list, isNewResult } = await fetch30sHistory();
-    const nextPeriod = computeAuthoritativePeriod(list);
+
+    // Only run once we have the real 17-digit official issueNumber from WinGo 30s API
+    if (!Array.isArray(list) || list.length === 0 || !list[0].issueNumber) {
+      return;
+    }
+
+    // 1. Resolve all saved predictions against latest official API results first
     const recChanged = reconcileAllLogicsWithApi(list);
+
+    // 2. Next period is strictly official latestApiIssue + 1 (exact 17-digit format)
+    let nextPeriod = '';
+    try {
+      nextPeriod = (BigInt(String(list[0].issueNumber)) + 1n).toString();
+    } catch (e) {
+      return;
+    }
 
     const periodChanged = state.currentTargetPeriod !== nextPeriod;
     state.currentTargetPeriod = nextPeriod;
-    const predChanged = ensureAllLogicsPredictions(nextPeriod, isNewResult);
 
-    if (isNewResult || recChanged || periodChanged || predChanged) {
+    // 3. Create & save prediction for nextPeriod across all 5 logics (never overwrites existing)
+    const predCreated = ensureAllLogicsPredictions(nextPeriod);
+
+    if (isNewResult || recChanged || periodChanged || predCreated) {
       broadcastState();
     }
   } finally {
@@ -366,47 +331,47 @@ function getFormattedStatsForLogic(logicKey) {
 }
 
 function buildPayload() {
-  const { utcPeriod, remaining, remainingMs, serverNowMs } = getUtc30sClock();
-  const targetPeriod = String(state.currentTargetPeriod || utcPeriod);
-  const allResults = calculateAllLogics(targetPeriod, state.latestApiList);
+  const { remaining, remainingMs, serverNowMs } = getUtc30sClock();
+  const targetPeriod = String(state.currentTargetPeriod || '');
   const activeLogic = LOGICS.includes(state.selectedLogic) ? state.selectedLogic : 'PRO';
   const activeStore = state.logicStores[activeLogic];
 
-  const rawActive = activeStore.predictionsMap[targetPeriod];
-  const activePred = {
-    period: targetPeriod,
-    logic: activeLogic,
-    predBS: rawActive?.predBS || allResults[activeLogic].bs,
-    predNum: rawActive?.predNum !== undefined ? rawActive.predNum : allResults[activeLogic].num,
-    predCol: rawActive?.predCol || allResults[activeLogic].color,
-    actualNum: rawActive?.actualNum ?? null,
-    actualBS: rawActive?.actualBS ?? null,
-    status: rawActive?.actualNum !== null && rawActive?.actualNum !== undefined ? rawActive.status : 'PENDING'
-  };
-
-  let pendingShown = false;
-  const rows = Object.keys(activeStore.predictionsMap)
-    .sort((a, b) => {
-      try {
-        return BigInt(b) > BigInt(a) ? 1 : BigInt(b) < BigInt(a) ? -1 : 0;
-      } catch (e) {
-        return b.localeCompare(a);
-      }
-    })
-    .map((p) => {
-      const rec = activeStore.predictionsMap[p];
-      const isCurrent = String(p) === targetPeriod && (rec.actualNum === null || rec.actualNum === undefined);
-      return {
-        ...rec,
-        period: String(p),
-        logic: activeLogic,
-        status: isCurrent ? 'PENDING' : rec.status
+  const allResults = targetPeriod
+    ? calculateAllLogics(targetPeriod, state.latestApiList)
+    : {
+        S1: { bs: '--', num: '--', color: '--' },
+        S2: { bs: '--', num: '--', color: '--' },
+        S3: { bs: '--', num: '--', color: '--' },
+        PRO: { bs: '--', num: '--', color: '--' },
+        AI: { bs: '--', num: '--', color: '--' }
       };
-    })
+
+  const rawActive = targetPeriod ? activeStore.predictionsMap[targetPeriod] : null;
+  const activePred = rawActive
+    ? { ...rawActive }
+    : {
+        period: targetPeriod || 'Syncing...',
+        logic: activeLogic,
+        predBS: allResults[activeLogic].bs,
+        predNum: allResults[activeLogic].num,
+        predCol: allResults[activeLogic].color,
+        actualNum: null,
+        actualBS: null,
+        status: 'PENDING'
+      };
+
+  // History shows strictly saved predictions for the selected logic:
+  // Current targetPeriod as single PENDING on top, followed by all saved WIN/LOSS rows
+  const rows = Object.keys(activeStore.predictionsMap)
+    .sort((a, b) => comparePeriodAsc(b, a))
+    .map((p) => ({
+      ...activeStore.predictionsMap[p],
+      period: String(p),
+      logic: activeLogic
+    }))
     .filter((r) => {
-      if (r.status === 'PENDING') {
-        if (String(r.period) !== targetPeriod || pendingShown) return false;
-        pendingShown = true;
+      if (r.status === 'PENDING' && String(r.period) !== targetPeriod) {
+        return false;
       }
       return true;
     });
@@ -425,12 +390,12 @@ function buildPayload() {
     lastTickAt: state.lastTickAt,
     lastApiSyncAt: state.lastApiSyncAt,
     selectedLogic: activeLogic,
-    currentPeriod: targetPeriod,
+    currentPeriod: targetPeriod || 'Syncing...',
     prediction: activePred,
     allLogics: allResults,
     stats: allLogicStats[activeLogic],
     allLogicStats,
-    history: rows.slice(0, 50)
+    history: rows.slice(0, 100)
   };
 }
 
@@ -480,7 +445,7 @@ app.post('/api/logic', (req, res) => {
   }
   state.selectedLogic = logic;
   if (state.currentTargetPeriod) {
-    ensureAllLogicsPredictions(state.currentTargetPeriod, false);
+    ensureAllLogicsPredictions(state.currentTargetPeriod);
   }
   broadcastState();
   res.json(buildPayload());
@@ -494,31 +459,28 @@ app.post('/api/reset', (req, res) => {
     state.logicStores[k] = createEmptyLogicStore();
   }
 
-  const activePeriod = state.currentTargetPeriod || computeAuthoritativePeriod(state.latestApiList);
-  state.currentTargetPeriod = activePeriod;
-  ensureAllLogicsPredictions(activePeriod, true);
+  if (state.currentTargetPeriod) {
+    ensureAllLogicsPredictions(state.currentTargetPeriod);
+  }
 
   broadcastState();
   res.json(buildPayload());
 });
 
-state.lastUtcPeriod = getUtc30sClock().utcPeriod;
+// Boot immediate sync
 runBackgroundCycle();
 
+// High-speed polling around the 30s rollover (400ms bursts) and 1.2s steady sync
+let tickCounter = 0;
 setInterval(() => {
-  const { utcPeriod } = getUtc30sClock();
-  if (utcPeriod !== state.lastUtcPeriod) {
-    state.lastUtcPeriod = utcPeriod;
-    handleInstantRollover(utcPeriod);
-    setTimeout(() => runBackgroundCycle(), 300);
-    setTimeout(() => runBackgroundCycle(), 1000);
-    setTimeout(() => runBackgroundCycle(), 2000);
+  tickCounter++;
+  const { remaining } = getUtc30sClock();
+  if (remaining <= 2 || remaining >= 26) {
+    runBackgroundCycle();
+  } else if (tickCounter % 3 === 0) {
+    runBackgroundCycle();
   }
-}, 200);
-
-setInterval(() => {
-  runBackgroundCycle();
-}, 1500);
+}, 400);
 
 app.listen(PORT, () => {
   console.log(`Zero-Delay 24/7 Per-Logic WinGo 30s Predictor server running on port ${PORT}`);

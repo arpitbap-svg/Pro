@@ -1,489 +1,507 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FAB VIP 24/7 — 30S & 1M Predictor</title>
-<style>
-:root {
-    --neon: #00ff41;
-    --danger: #ff003c;
-    --gold: #ffea00;
-    --cyan: #00e5ff;
-    --bg: #050507;
-    --card: #0e1015;
-    --border: rgba(0, 255, 65, 0.22);
-}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>WinGo 30s 24/7 Instant Predictor</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #DC2626;
+      --dark: #991B1B;
+      --faint: #FEE2E2;
+      --bg: #F8FAFC;
+      --card: #FFFFFF;
+      --text: #0F172A;
+      --muted: #64748B;
+      --green: #10B981;
+      --red: #EF4444;
+      --amber: #F59E0B;
+      --blue: #3B82F6;
+    }
 
-* { box-sizing: border-box; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
+    body { background: #E2E8F0; display: flex; justify-content: center; min-height: 100vh; color: var(--text); }
 
-body {
-    background: var(--bg);
-    color: #fff;
-    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-    margin: 0;
-    padding: 16px;
-}
+    .app {
+      width: 100%;
+      max-width: 480px;
+      background: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 25px rgba(0, 0, 0, 0.12);
+    }
 
-.container {
-    max-width: 1050px;
-    margin: 0 auto;
-}
+    .header {
+      background: linear-gradient(135deg, var(--primary), var(--dark));
+      color: #fff;
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
 
-.header {
-    text-align: center;
-    margin-bottom: 18px;
-}
+    .header h1 { font-family: 'Orbitron', sans-serif; font-size: 15px; font-weight: 900; letter-spacing: 0.6px; }
+    .header span { font-size: 10px; opacity: 0.9; display: block; }
 
-.title {
-    font-size: 32px;
-    font-weight: 900;
-    letter-spacing: 4px;
-    text-shadow: 2px 2px var(--danger), -2px -2px var(--neon), 0 0 18px rgba(0,255,65,0.6);
-    margin: 0;
-}
+    .live-pill {
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 10.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
 
-.live-bar {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: 8px;
-    padding: 6px 14px;
-    border-radius: 999px;
-    background: rgba(0, 255, 65, 0.08);
-    border: 1px solid var(--border);
-    font-size: 12px;
-    color: #ccc;
-}
+    .dot {
+      width: 8px; height: 8px; border-radius: 50%; background: #4ADE80;
+      animation: pulse 1s infinite;
+    }
 
-.dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--neon);
-    box-shadow: 0 0 10px var(--neon);
-    animation: pulse 1.2s infinite;
-}
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.4); opacity: 0.5; }
+    }
 
-@keyframes pulse {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.4; transform: scale(0.8); }
-}
+    .content { padding: 14px; display: flex; flex-direction: column; gap: 14px; padding-bottom: 28px; }
 
-.grid-2 {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
-    gap: 16px;
-    margin-bottom: 20px;
-}
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+      border: 1px solid rgba(0, 0, 0, 0.04);
+    }
 
-.card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    padding: 20px;
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
-}
+    .section-label {
+      font-size: 11px; font-weight: 700; color: var(--muted);
+      text-transform: uppercase; letter-spacing: 0.5px;
+      margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;
+    }
 
-.card.mode-1m {
-    border-color: rgba(0, 229, 255, 0.28);
-}
+    .logic-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    .logic-btn {
+      border: 1.5px solid #E2E8F0; background: #F8FAFC; color: var(--text);
+      border-radius: 10px; padding: 8px 4px; font-size: 11px; font-weight: 800;
+      cursor: pointer; transition: all 0.15s; text-align: center;
+    }
+    .logic-btn.active {
+      background: var(--primary); color: #fff; border-color: var(--primary);
+      box-shadow: 0 4px 10px rgba(220, 38, 38, 0.25);
+    }
 
-.card-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 12px;
-}
+    .logic-desc {
+      margin-top: 8px; font-size: 11px; color: var(--muted);
+      background: var(--faint); padding: 6px 10px; border-radius: 8px; font-weight: 500;
+    }
 
-.badge {
-    font-size: 12px;
-    font-weight: 800;
-    padding: 5px 12px;
-    border-radius: 999px;
-    letter-spacing: 1px;
-}
+    .status-row {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #F1F5F9; padding: 10px 14px; border-radius: 12px; margin-bottom: 12px;
+    }
+    .period-box small { display: block; font-size: 10px; color: var(--muted); font-weight: 600; }
+    .period-box strong { font-family: 'Orbitron', sans-serif; font-size: 14px; color: var(--text); }
 
-.badge-30s {
-    background: rgba(0, 255, 65, 0.15);
-    color: var(--neon);
-    border: 1px solid var(--neon);
-}
+    .timer-box {
+      font-family: 'Orbitron', sans-serif; font-size: 20px; font-weight: 900;
+      color: var(--primary); background: #fff; padding: 4px 12px;
+      border-radius: 10px; border: 1.5px solid var(--faint);
+    }
 
-.badge-1m {
-    background: rgba(0, 229, 255, 0.15);
-    color: var(--cyan);
-    border: 1px solid var(--cyan);
-}
+    .pred-cards { display: grid; grid-template-columns: 1.2fr 0.8fr 1fr; gap: 8px; }
+    .pred-tile {
+      border-radius: 14px; padding: 12px 8px; text-align: center;
+      background: #F8FAFC; border: 1.5px solid #E2E8F0;
+      transition: transform 0.15s ease;
+    }
+    .pred-tile.flash { transform: scale(1.04); border-color: var(--primary); }
+    .pred-tile small {
+      display: block; font-size: 10px; font-weight: 700; color: var(--muted);
+      margin-bottom: 4px; text-transform: uppercase;
+    }
+    .pred-tile .val { font-family: 'Orbitron', sans-serif; font-size: 18px; font-weight: 900; }
+    .val-big { color: var(--amber); }
+    .val-small { color: var(--blue); }
+    .val-green { color: var(--green); }
+    .val-red { color: var(--red); }
 
-.period-id {
-    font-size: 13px;
-    color: #9aa0a6;
-    font-family: monospace;
-}
+    .consensus-strip { margin-top: 10px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+    .mini-logic {
+      background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px;
+      padding: 5px 2px; text-align: center; font-size: 10px;
+    }
+    .mini-logic span { display: block; color: var(--muted); font-weight: 700; font-size: 9px; }
+    .mini-logic strong { font-weight: 800; font-size: 11px; }
 
-.pred-val {
-    font-size: 52px;
-    font-weight: 900;
-    text-align: center;
-    margin: 14px 0 18px;
-    letter-spacing: 2px;
-    text-shadow: 0 0 20px rgba(0, 255, 65, 0.55);
-}
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .stat-box {
+      border-radius: 12px; padding: 10px 8px; text-align: center;
+      border: 1.5px dashed #CBD5E1; background: #F8FAFC;
+    }
+    .stat-box span { display: block; font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .stat-box strong { font-size: 18px; font-weight: 800; display: block; margin-top: 2px; }
+    .stat-win { border-color: #6EE7B7; background: #ECFDF5; color: #059669; }
+    .stat-loss { border-color: #FCA5A5; background: #FEF2F2; color: #DC2626; }
+    .stat-acc { border-color: #93C5FD; background: #EFF6FF; color: #2563EB; }
+    .stat-maxw { border-color: #34D399; background: #F0FDF4; color: #047857; }
+    .stat-maxl { border-color: #F87171; background: #FFF1F2; color: #B91C1C; }
+    .stat-streak { border-color: #FCD34D; background: #FFFBEB; color: #B45309; }
 
-.pred-val.big { color: var(--neon); }
-.pred-val.small { color: var(--cyan); }
+    .history-wrap { max-height: 290px; overflow-y: auto; border-radius: 10px; border: 1px solid #E2E8F0; }
+    table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+    thead th {
+      position: sticky; top: 0; background: #F1F5F9; color: var(--muted);
+      font-weight: 700; text-align: center; padding: 8px 4px; font-size: 10px;
+      text-transform: uppercase; border-bottom: 1px solid #E2E8F0;
+    }
+    tbody td { padding: 8px 4px; text-align: center; border-bottom: 1px solid #F1F5F9; font-weight: 600; }
 
-.stats-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
-}
+    .badge { padding: 2px 7px; border-radius: 6px; font-size: 10px; font-weight: 800; display: inline-block; }
+    .b-big { background: #FEF3C7; color: #D97706; }
+    .b-small { background: #DBEAFE; color: #2563EB; }
+    .b-win { background: #D1FAE5; color: #059669; }
+    .b-loss { background: #FEE2E2; color: #DC2626; }
+    .b-pend { background: #E2E8F0; color: #475569; }
 
-.stat-item {
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.07);
-    border-radius: 12px;
-    padding: 10px;
-    text-align: center;
-}
+    .num-ball {
+      width: 22px; height: 22px; border-radius: 50%; display: inline-flex;
+      align-items: center; justify-content: center; color: #fff; font-size: 11px; font-weight: 800;
+    }
+    .ball-green { background: var(--green); }
+    .ball-red { background: var(--red); }
+    .ball-violet-red { background: linear-gradient(135deg, var(--red) 50%, #8B5CF6 50%); }
+    .ball-violet-green { background: linear-gradient(135deg, var(--green) 50%, #8B5CF6 50%); }
 
-.stat-label {
-    font-size: 11px;
-    color: #8b949e;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
+    .reset-btn {
+      background: var(--faint); color: var(--primary); border: none;
+      padding: 4px 10px; border-radius: 6px; font-size: 10px; font-weight: 800; cursor: pointer;
+    }
 
-.stat-value {
-    font-size: 20px;
-    font-weight: 800;
-    margin-top: 3px;
-}
+    .bg-note {
+      font-size: 10.5px; color: var(--muted); text-align: center;
+      background: #F1F5F9; padding: 8px 10px; border-radius: 10px;
+    }
 
-.win-text { color: var(--neon); }
-.loss-text { color: var(--danger); }
-.gold-text { color: var(--gold); }
-
-/* History Section */
-.history-card {
-    background: var(--card);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 20px;
-    padding: 18px;
-}
-
-.history-top {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 14px;
-}
-
-.tabs {
-    display: flex;
-    gap: 8px;
-}
-
-.tab-btn {
-    background: #181c24;
-    color: #aaa;
-    border: 1px solid #2b313c;
-    padding: 9px 16px;
-    border-radius: 10px;
-    font-weight: 700;
-    cursor: pointer;
-    font-size: 13px;
-}
-
-.tab-btn.active-30s {
-    background: rgba(0, 255, 65, 0.16);
-    color: var(--neon);
-    border-color: var(--neon);
-}
-
-.tab-btn.active-1m {
-    background: rgba(0, 229, 255, 0.16);
-    color: var(--cyan);
-    border-color: var(--cyan);
-}
-
-.history-meta {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 12px;
-    color: #9aa0a6;
-}
-
-.reset-btn {
-    background: transparent;
-    color: #ff6b81;
-    border: 1px solid rgba(255, 0, 60, 0.4);
-    padding: 6px 10px;
-    border-radius: 8px;
-    font-size: 11px;
-    cursor: pointer;
-}
-
-.reset-btn:hover {
-    background: rgba(255, 0, 60, 0.15);
-}
-
-.table-wrap {
-    overflow-x: auto;
-    max-height: 600px;
-    overflow-y: auto;
-    border: 1px solid #1d222b;
-    border-radius: 12px;
-}
-
-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 12px;
-}
-
-thead th {
-    position: sticky;
-    top: 0;
-    background: #141820;
-    color: #9aa0a6;
-    padding: 11px 8px;
-    border-bottom: 1px solid #262c36;
-    text-align: center;
-    z-index: 2;
-}
-
-tbody td {
-    padding: 10px 8px;
-    border-bottom: 1px solid #161a22;
-    text-align: center;
-}
-
-tbody tr:hover {
-    background: rgba(255, 255, 255, 0.02);
-}
-
-.status-win { color: var(--neon); font-weight: 800; }
-.status-loss { color: var(--danger); font-weight: 800; }
-.empty-msg { text-align: center; padding: 30px; color: #777; }
-</style>
+    .footer-credit { text-align: center; font-size: 11px; color: var(--muted); font-weight: 600; margin-top: 4px; }
+  </style>
 </head>
 <body>
 
-<div class="container">
-    <div class="header">
-        <h1 class="title">FAB VIP 24/7</h1>
-        <div class="live-bar">
-            <span class="dot"></span>
-            <span id="serverStatus">CONNECTING TO 24/7 SERVER...</span>
-        </div>
+<div class="app">
+  <div class="header">
+    <div>
+      <h1>WINGO 30S 24/7</h1>
+      <span>Zero-Delay Stream • Render Background Engine</span>
+    </div>
+    <div class="live-pill">
+      <div class="dot"></div>
+      <span id="api-status">INSTANT LIVE</span>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="card">
+      <div class="section-label">
+        <span>Select Prediction Logic</span>
+        <span id="active-logic-tag" style="color:var(--primary);">PRO REX</span>
+      </div>
+      <div class="logic-grid" id="logic-buttons">
+        <button class="logic-btn" data-logic="S1">S1</button>
+        <button class="logic-btn" data-logic="S2">S2</button>
+        <button class="logic-btn" data-logic="S3">S3</button>
+        <button class="logic-btn active" data-logic="PRO">PRO</button>
+        <button class="logic-btn" data-logic="AI">AI</button>
+      </div>
+      <div class="logic-desc" id="logic-desc">
+        <strong>PRO REX Weighted:</strong> ((n1×4) + (n2×2) + n3 + (period×3)) % 2 !== 0
+      </div>
     </div>
 
-    <!-- Dual Prediction Cards -->
-    <div class="grid-2">
-        <!-- 30S Card -->
-        <div class="card mode-30s">
-            <div class="card-header">
-                <span class="badge badge-30s">WINGO 30S</span>
-                <span class="period-id" id="pID_30s">PERIOD: ---</span>
-            </div>
-            <div class="pred-val" id="pRes_30s">WAIT...</div>
-
-            <div class="stats-grid">
-                <div class="stat-item">
-                    <div class="stat-label">Total Win</div>
-                    <div class="stat-value win-text" id="tWin_30s">0</div>
-                </div>
-                <div class="stat-item">
-                    <div class="stat-label">Total Loss</div>
-                    <div class="stat-value loss-text" id="tLoss_30s">0</div>
-                </div>
-                <div class="stat-item">
-                    <div class="stat-label">Max Win Streak</div>
-                    <div class="stat-value win-text" id="mWin_30s">0</div>
-                </div>
-                <div class="stat-item">
-                    <div class="stat-label">Max Loss Streak</div>
-                    <div class="stat-value loss-text" id="mLoss_30s">0</div>
-                </div>
-                <div class="stat-item" style="grid-column: span 2;">
-                    <div class="stat-label">Win Rate / Total Rounds</div>
-                    <div class="stat-value gold-text" id="rate_30s">0% (0)</div>
-                </div>
-            </div>
+    <div class="card">
+      <div class="status-row">
+        <div class="period-box">
+          <small>WIN GO 30S PERIOD</small>
+          <strong id="period-display">Syncing...</strong>
         </div>
+        <div class="timer-box" id="timer-display">00:30</div>
+      </div>
 
-        <!-- 1M Card -->
-        <div class="card mode-1m">
-            <div class="card-header">
-                <span class="badge badge-1m">WINGO 1M</span>
-                <span class="period-id" id="pID_1m">PERIOD: ---</span>
-            </div>
-            <div class="pred-val" id="pRes_1m">WAIT...</div>
-
-            <div class="stats-grid">
-                <div class="stat-item">
-                    <div class="stat-label">Total Win</div>
-                    <div class="stat-value win-text" id="tWin_1m">0</div>
-                </div>
-                <div class="stat-item">
-                    <div class="stat-label">Total Loss</div>
-                    <div class="stat-value loss-text" id="tLoss_1m">0</div>
-                </div>
-                <div class="stat-item">
-                    <div class="stat-label">Max Win Streak</div>
-                    <div class="stat-value win-text" id="mWin_1m">0</div>
-                </div>
-                <div class="stat-item">
-                    <div class="stat-label">Max Loss Streak</div>
-                    <div class="stat-value loss-text" id="mLoss_1m">0</div>
-                </div>
-                <div class="stat-item" style="grid-column: span 2;">
-                    <div class="stat-label">Win Rate / Total Rounds</div>
-                    <div class="stat-value gold-text" id="rate_1m">0% (0)</div>
-                </div>
-            </div>
+      <div class="pred-cards" id="pred-cards-row">
+        <div class="pred-tile">
+          <small>Big / Small</small>
+          <div class="val" id="pred-bs">--</div>
         </div>
+        <div class="pred-tile">
+          <small>Number</small>
+          <div class="val" id="pred-num" style="color:var(--primary);">--</div>
+        </div>
+        <div class="pred-tile">
+          <small>Color</small>
+          <div class="val" id="pred-col" style="font-size:14px; line-height:24px;">--</div>
+        </div>
+      </div>
+
+      <div class="section-label" style="margin-top:12px; margin-bottom:5px;">
+        <span>All 5 Logics Live Output</span>
+        <span>Zero-Delay Push</span>
+      </div>
+      <div class="consensus-strip" id="all-logics-strip">
+        <div class="mini-logic"><span>S1</span><strong>-</strong></div>
+        <div class="mini-logic"><span>S2</span><strong>-</strong></div>
+        <div class="mini-logic"><span>S3</span><strong>-</strong></div>
+        <div class="mini-logic"><span>PRO</span><strong>-</strong></div>
+        <div class="mini-logic"><span>AI</span><strong>-</strong></div>
+      </div>
     </div>
 
-    <!-- Unlimited History Section -->
-    <div class="history-card">
-        <div class="history-top">
-            <div class="tabs">
-                <button class="tab-btn active-30s" id="tab30s" onclick="switchTab('30s')">30S History (0)</button>
-                <button class="tab-btn" id="tab1m" onclick="switchTab('1m')">1M History (0)</button>
-            </div>
-            <div class="history-meta">
-                <span id="historyCountLabel">Unlimited History Active</span>
-                <button class="reset-btn" onclick="resetCurrentMode()">Reset History</button>
-            </div>
-        </div>
-
-        <div class="table-wrap">
-            <table>
-                <thead>
-                    <tr>
-                        <th>#</th>
-                        <th>PERIOD</th>
-                        <th>PRED</th>
-                        <th>RESULT</th>
-                        <th>STATUS</th>
-                        <th>TIME</th>
-                    </tr>
-                </thead>
-                <tbody id="historyBody">
-                    <tr><td colspan="6" class="empty-msg">Waiting for server results...</td></tr>
-                </tbody>
-            </table>
-        </div>
+    <div class="card">
+      <div class="section-label">
+        <span>Performance & Streak Stats</span>
+        <button class="reset-btn" id="reset-stats-btn">Reset Stats</button>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-box stat-win"><span>Total Win</span><strong id="stat-win">0</strong></div>
+        <div class="stat-box stat-loss"><span>Total Loss</span><strong id="stat-loss">0</strong></div>
+        <div class="stat-box stat-acc"><span>Accuracy</span><strong id="stat-acc">0%</strong></div>
+        <div class="stat-box stat-maxw"><span>Max Win</span><strong id="stat-max-win">0</strong></div>
+        <div class="stat-box stat-maxl"><span>Max Loss</span><strong id="stat-max-loss">0</strong></div>
+        <div class="stat-box stat-streak"><span>Current Streak</span><strong id="stat-cur-streak">0</strong></div>
+      </div>
     </div>
+
+    <div class="card">
+      <div class="section-label">
+        <span>24/7 Prediction & 30s History</span>
+        <span id="history-count">0 Records</span>
+      </div>
+      <div class="history-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Period</th>
+              <th>Logic</th>
+              <th>Pred</th>
+              <th>Actual</th>
+              <th>Result</th>
+            </tr>
+          </thead>
+          <tbody id="history-tbody">
+            <tr><td colspan="5" style="color:var(--muted); padding:16px;">Syncing server history...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="bg-note" id="bg-sync-info">
+      Predictions push instantly via real-time stream and run 24/7 on Render even when browser is closed.
+    </div>
+
+    <div class="footer-credit">this web is made by arpit</div>
+  </div>
 </div>
 
 <script>
-let activeTab = '30s';
-let latestData = null;
-let lastRenderedKey = '';
+  const LOGIC_INFO = {
+    S1: '<strong>S1 (Pattern + Momentum):</strong> (n1 + n2 + n3 + periodLast4) % 2 === 0',
+    S2: '<strong>S2 (Reversal Logic):</strong> ((periodLast4 × 2) + n1 - n2) % 2 !== 0',
+    S3: '<strong>S3 (Digit Sum Matrix):</strong> (sumDigits(periodLast4) + sumDigits(n1 + n2)) % 2 === 0',
+    PRO: '<strong>PRO REX (Weighted Formula):</strong> ((n1 × 4) + (n2 × 2) + n3 + (periodLast4 × 3)) % 2 !== 0',
+    AI: '<strong>AI Hash Engine:</strong> ((periodLast4 × 13 + serverFactor × 7) % 100) > 49'
+  };
 
-function formatUptime(sec) {
-    const h = Math.floor(sec / 3600);
-    const m = Math.floor((sec % 3600) / 60);
-    const s = sec % 60;
-    return `${h}h ${m}m ${s}s`;
-}
+  let lastRenderedPeriod = '';
+  let serverClockOffsetMs = 0;
 
-function switchTab(mode) {
-    activeTab = mode;
-    document.getElementById('tab30s').className = 'tab-btn' + (mode === '30s' ? ' active-30s' : '');
-    document.getElementById('tab1m').className = 'tab-btn' + (mode === '1m' ? ' active-1m' : '');
-    lastRenderedKey = '';
-    renderHistory();
-}
+  function getBallClass(num) {
+    if (num === 0) return 'ball-violet-red';
+    if (num === 5) return 'ball-violet-green';
+    return num % 2 === 0 ? 'ball-red' : 'ball-green';
+  }
 
-function updateModeCard(mode, data) {
-    document.getElementById(`pID_${mode}`).innerText = 'PERIOD: ' + (data.upcomingPeriod || '---');
+  function updateSyncedClock() {
+    const syncedNow = Date.now() + serverClockOffsetMs;
+    const d = new Date(syncedNow);
+    const totalMsToday = (d.getUTCHours() * 3600000) + (d.getUTCMinutes() * 60000) + (d.getUTCSeconds() * 1000) + d.getUTCMilliseconds();
+    const remainingMs = 30000 - (totalMsToday % 30000);
+    const sec = Math.max(1, Math.ceil(remainingMs / 1000));
+    document.getElementById('timer-display').innerText = `00:${sec < 10 ? '0' + sec : sec}`;
+  }
 
-    const resEl = document.getElementById(`pRes_${mode}`);
-    resEl.innerText = data.currentPrediction || 'WAIT...';
-    resEl.className = 'pred-val ' + (data.currentPrediction === 'BIG' ? 'big' : data.currentPrediction === 'SMALL' ? 'small' : '');
+  function renderUI(data) {
+    if (!data || !data.ok) return;
 
-    const s = data.stats;
-    const total = s.totalWin + s.totalLoss;
-    const rate = total > 0 ? ((s.totalWin / total) * 100).toFixed(1) : '0.0';
+    if (data.serverNowMs) {
+      serverClockOffsetMs = data.serverNowMs - Date.now();
+    }
+    updateSyncedClock();
 
-    document.getElementById(`tWin_${mode}`).innerText = s.totalWin;
-    document.getElementById(`tLoss_${mode}`).innerText = s.totalLoss;
-    document.getElementById(`mWin_${mode}`).innerText = s.maxWinStreak;
-    document.getElementById(`mLoss_${mode}`).innerText = s.maxLossStreak;
-    document.getElementById(`rate_${mode}`).innerText = `${rate}% (${total})`;
-}
+    const logic = data.selectedLogic || 'PRO';
+    document.querySelectorAll('.logic-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.logic === logic);
+    });
+    document.getElementById('active-logic-tag').innerText = logic === 'PRO' ? 'PRO REX' : logic;
+    document.getElementById('logic-desc').innerHTML = LOGIC_INFO[logic] || '';
 
-function renderHistory() {
-    if (!latestData) return;
-    const list = latestData.modes[activeTab].history || [];
-    const renderKey = `${activeTab}_${list.length}_${list[0]?.period || ''}`;
-    if (renderKey === lastRenderedKey) return;
-    lastRenderedKey = renderKey;
+    const isPeriodSwitch = lastRenderedPeriod && lastRenderedPeriod !== data.currentPeriod;
+    lastRenderedPeriod = data.currentPeriod || '';
+    document.getElementById('period-display').innerText = data.currentPeriod || '--';
 
-    const tbody = document.getElementById('historyBody');
-    document.getElementById('historyCountLabel').innerText = `Showing All ${list.length} Records (Unlimited)`;
+    const pred = data.prediction || {};
+    const predBsEl = document.getElementById('pred-bs');
+    const predNumEl = document.getElementById('pred-num');
+    const predColEl = document.getElementById('pred-col');
 
-    if (list.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" class="empty-msg">No completed rounds yet. Waiting for next period...</td></tr>';
-        return;
+    predBsEl.innerText = pred.predBS || '--';
+    predBsEl.className = 'val ' + (pred.predBS === 'BIG' ? 'val-big' : 'val-small');
+    predNumEl.innerText = pred.predNum !== undefined ? pred.predNum : '--';
+    predColEl.innerText = pred.predCol || '--';
+    predColEl.className = 'val ' + ((pred.predCol || '').includes('GREEN') ? 'val-green' : 'val-red');
+
+    if (isPeriodSwitch) {
+      document.querySelectorAll('#pred-cards-row .pred-tile').forEach(tile => {
+        tile.classList.add('flash');
+        setTimeout(() => tile.classList.remove('flash'), 250);
+      });
     }
 
-    const rows = [];
-    for (let i = 0; i < list.length; i++) {
-        const item = list[i];
-        const serial = list.length - i;
-        const isWin = item.status === 'WIN';
-        rows.push(`<tr>
-            <td>${serial}</td>
-            <td style="font-family:monospace;">${item.period}</td>
-            <td><b>${item.prediction}</b></td>
-            <td><b>${item.actualNum}</b> (${item.actualSize})</td>
-            <td class="${isWin ? 'status-win' : 'status-loss'}">${isWin ? 'WIN 🐯' : 'LOSS 🖤'}</td>
-            <td style="color:#888;">${item.time || ''}</td>
-        </tr>`);
-    }
-    tbody.innerHTML = rows.join('');
-}
+    const allLogics = data.allLogics || {};
+    document.getElementById('all-logics-strip').innerHTML = ['S1', 'S2', 'S3', 'PRO', 'AI'].map(key => {
+      const item = allLogics[key] || { bs: '-', num: '-' };
+      const col = item.bs === 'BIG' ? 'color:var(--amber)' : 'color:var(--blue)';
+      return `
+        <div class="mini-logic" style="${key === logic ? 'border-color:var(--primary); background:var(--faint);' : ''}">
+          <span>${key}</span>
+          <strong style="${col}">${item.bs[0]} (${item.num})</strong>
+        </div>
+      `;
+    }).join('');
 
-async function fetchState() {
+    const st = data.stats || {};
+    document.getElementById('stat-win').innerText = st.win ?? 0;
+    document.getElementById('stat-loss').innerText = st.loss ?? 0;
+    document.getElementById('stat-acc').innerText = `${st.accuracy ?? 0}%`;
+    document.getElementById('stat-max-win').innerText = st.maxWin ?? 0;
+    document.getElementById('stat-max-loss').innerText = st.maxLoss ?? 0;
+
+    const streakEl = document.getElementById('stat-cur-streak');
+    if ((st.curWinStreak ?? 0) > 0) {
+      streakEl.innerText = `${st.curWinStreak}W`;
+      streakEl.style.color = '#059669';
+    } else if ((st.curLossStreak ?? 0) > 0) {
+      streakEl.innerText = `${st.curLossStreak}L`;
+      streakEl.style.color = '#DC2626';
+    } else {
+      streakEl.innerText = '0';
+      streakEl.style.color = '#B45309';
+    }
+
+    const hist = data.history || [];
+    document.getElementById('history-count').innerText = `${hist.length} Records`;
+    const tbody = document.getElementById('history-tbody');
+
+    if (hist.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="5" style="color:var(--muted); padding:16px;">No records yet.</td></tr>';
+    } else {
+      tbody.innerHTML = hist.map(r => {
+        const shortPeriod = r.period.length > 6 ? '••' + r.period.slice(-6) : r.period;
+        const predHtml = r.predBS === '-'
+          ? '<span style="color:var(--muted)">—</span>'
+          : `<span class="badge ${r.predBS === 'BIG' ? 'b-big' : 'b-small'}">${r.predBS} (${r.predNum})</span>`;
+
+        const actualHtml = r.actualNum === null || r.actualNum === undefined
+          ? '<span style="color:var(--muted)">Waiting...</span>'
+          : `<span class="num-ball ${getBallClass(r.actualNum)}">${r.actualNum}</span> <span style="font-size:10px; color:var(--muted);">${r.actualBS}</span>`;
+
+        let statusHtml = '';
+        if (r.status === 'WIN') statusHtml = '<span class="badge b-win">WIN</span>';
+        else if (r.status === 'LOSS') statusHtml = '<span class="badge b-loss">LOSS</span>';
+        else if (r.status === 'PENDING') statusHtml = '<span class="badge b-pend">PENDING</span>';
+        else statusHtml = '<span style="font-size:10px; color:var(--muted);">HISTORY</span>';
+
+        return `
+          <tr>
+            <td>${shortPeriod}</td>
+            <td style="font-size:10px; color:var(--primary); font-weight:800;">${r.logic}</td>
+            <td>${predHtml}</td>
+            <td>${actualHtml}</td>
+            <td>${statusHtml}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    if (data.lastApiSyncAt) {
+      const t = new Date(data.lastApiSyncAt).toLocaleTimeString();
+      document.getElementById('bg-sync-info').innerText =
+        `Zero-Delay Stream Active • Last 30s API Sync: ${t} • Runs 24/7 in background.`;
+    }
+  }
+
+  async function fetchStateFallback() {
     try {
-        const res = await fetch('/api/state?ts=' + Date.now());
-        if (!res.ok) throw new Error('Server error');
-        const json = await res.json();
-        latestData = json;
+      const res = await fetch(`/api/state?ts=${Date.now()}`);
+      if (!res.ok) throw new Error('Failed');
+      const data = await res.json();
+      renderUI(data);
+    } catch (e) {}
+  }
 
-        document.getElementById('serverStatus').innerText =
-            `BACKGROUND ENGINE LIVE • UPTIME: ${formatUptime(json.uptimeSeconds)} • IST: ${json.serverTime}`;
+  // Real-time Server-Sent Events (SSE) for instant 0ms push updates
+  function connectSSE() {
+    const evtSource = new EventSource('/api/stream');
 
-        updateModeCard('30s', json.modes['30s']);
-        updateModeCard('1m', json.modes['1m']);
+    evtSource.onopen = () => {
+      document.getElementById('api-status').innerText = 'INSTANT LIVE';
+    };
 
-        document.getElementById('tab30s').innerText = `30S History (${json.modes['30s'].history.length})`;
-        document.getElementById('tab1m').innerText = `1M History (${json.modes['1m'].history.length})`;
+    evtSource.onmessage = (event) => {
+      try {
+        const data = JSON.parse(event.data);
+        renderUI(data);
+      } catch (e) {}
+    };
 
-        renderHistory();
-    } catch (e) {
-        document.getElementById('serverStatus').innerText = 'RECONNECTING TO SERVER...';
+    evtSource.onerror = () => {
+      document.getElementById('api-status').innerText = 'SYNCING';
+      evtSource.close();
+      fetchStateFallback();
+      setTimeout(connectSSE, 1500);
+    };
+  }
+
+  document.querySelectorAll('.logic-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const res = await fetch('/api/logic', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ logic: btn.dataset.logic })
+      });
+      if (res.ok) {
+        renderUI(await res.json());
+      }
+    });
+  });
+
+  document.getElementById('reset-stats-btn').addEventListener('click', async () => {
+    const res = await fetch('/api/reset', { method: 'POST' });
+    if (res.ok) {
+      renderUI(await res.json());
     }
-}
+  });
 
-async function resetCurrentMode() {
-    if (!confirm(`Kya aap ${activeTab.toUpperCase()} ki saari history aur stats reset karna chahte hain?`)) return;
-    await fetch(`/api/reset/${activeTab}`, { method: 'POST' });
-    lastRenderedKey = '';
-    fetchState();
-}
+  // High-precision 250ms UI clock synced with server time
+  setInterval(updateSyncedClock, 250);
 
-fetchState();
-setInterval(fetchState, 2000);
+  // Initial fetch + SSE stream start
+  fetchStateFallback();
+  connectSSE();
 </script>
 </body>
 </html>

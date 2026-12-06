@@ -3,21 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>WinGo 30s 24/7 Instant Predictor</title>
+  <title>Master WinGo 30s & 1m Predictor</title>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
       --primary: #DC2626;
       --dark: #991B1B;
       --faint: #FEE2E2;
-      --bg: #F8FAFC;
+      --bg: #F1F5F9;
       --card: #FFFFFF;
       --text: #0F172A;
       --muted: #64748B;
+      --border: #E2E8F0;
       --green: #10B981;
       --red: #EF4444;
       --amber: #F59E0B;
-      --blue: #3B82F6;
+      --blue: #2563EB;
+      --purple: #7C3AED;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
@@ -25,177 +27,420 @@
 
     .app {
       width: 100%;
-      max-width: 480px;
+      max-width: 540px;
       background: var(--bg);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-      box-shadow: 0 0 25px rgba(0, 0, 0, 0.12);
+      box-shadow: 0 0 30px rgba(15, 23, 42, 0.12);
     }
 
+    /* Header */
     .header {
       background: linear-gradient(135deg, var(--primary), var(--dark));
       color: #fff;
-      padding: 14px 18px;
+      padding: 14px 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       position: sticky;
       top: 0;
-      z-index: 20;
+      z-index: 30;
     }
+    .header h1 { font-family: 'Orbitron', sans-serif; font-size: 14.5px; font-weight: 900; letter-spacing: 0.5px; }
+    .header p { font-size: 10px; opacity: 0.9; margin-top: 1px; }
 
-    .header h1 { font-family: 'Orbitron', sans-serif; font-size: 15px; font-weight: 900; letter-spacing: 0.6px; }
-    .header span { font-size: 10px; opacity: 0.9; display: block; }
-
-    .live-pill {
-      background: rgba(255, 255, 255, 0.2);
+    .live-badge {
+      background: rgba(255, 255, 255, 0.18);
       border: 1px solid rgba(255, 255, 255, 0.35);
       padding: 4px 10px;
       border-radius: 20px;
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 700;
       display: flex;
       align-items: center;
       gap: 6px;
     }
-
-    .dot {
-      width: 8px; height: 8px; border-radius: 50%; background: #4ADE80;
+    .live-dot {
+      width: 7px; height: 7px; border-radius: 50%; background: #4ADE80;
       animation: pulse 1s infinite;
     }
-
     @keyframes pulse {
       0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.4); opacity: 0.5; }
+      50% { transform: scale(1.45); opacity: 0.45; }
     }
 
-    .content { padding: 14px; display: flex; flex-direction: column; gap: 14px; padding-bottom: 28px; }
+    /* Mode Switcher */
+    .mode-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 12px 14px 0;
+    }
+    .mode-btn {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.15s;
+    }
+    .mode-btn.active {
+      border-color: var(--primary);
+      background: var(--faint);
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.15);
+    }
+    .mode-btn .m-title { font-size: 12.5px; font-weight: 800; color: var(--text); }
+    .mode-btn.active .m-title { color: var(--dark); }
+    .mode-btn .m-timer {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--primary);
+      background: #fff;
+      padding: 3px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .content { padding: 12px 14px 28px; display: flex; flex-direction: column; gap: 12px; }
 
     .card {
       background: var(--card);
       border-radius: 16px;
       padding: 14px;
+      border: 1px solid rgba(15, 23, 42, 0.05);
       box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
-      border: 1px solid rgba(0, 0, 0, 0.04);
     }
 
-    .section-label {
-      font-size: 11px; font-weight: 700; color: var(--muted);
-      text-transform: uppercase; letter-spacing: 0.5px;
-      margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;
+    .sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .sec-title {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .sec-tag {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--primary);
     }
 
-    .logic-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-    .logic-btn {
-      border: 1.5px solid #E2E8F0; background: #F8FAFC; color: var(--text);
-      border-radius: 10px; padding: 8px 4px; font-size: 11px; font-weight: 800;
-      cursor: pointer; transition: all 0.15s; text-align: center;
+    /* Master Verdict Box */
+    .period-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 12px;
+      margin-bottom: 10px;
     }
-    .logic-btn.active {
-      background: var(--primary); color: #fff; border-color: var(--primary);
-      box-shadow: 0 4px 10px rgba(220, 38, 38, 0.25);
-    }
-
-    .logic-desc {
-      margin-top: 8px; font-size: 11px; color: var(--muted);
-      background: var(--faint); padding: 6px 10px; border-radius: 8px; font-weight: 500;
-    }
-
-    .status-row {
-      display: flex; justify-content: space-between; align-items: center;
-      background: #F1F5F9; padding: 10px 14px; border-radius: 12px; margin-bottom: 12px;
-    }
-    .period-box small { display: block; font-size: 10px; color: var(--muted); font-weight: 600; }
-    .period-box strong { font-family: 'Orbitron', sans-serif; font-size: 14px; color: var(--text); }
-
-    .timer-box {
-      font-family: 'Orbitron', sans-serif; font-size: 20px; font-weight: 900;
-      color: var(--primary); background: #fff; padding: 4px 12px;
-      border-radius: 10px; border: 1.5px solid var(--faint);
+    .period-strip small { display: block; font-size: 9.5px; color: var(--muted); font-weight: 700; }
+    .period-strip strong { font-family: 'Orbitron', sans-serif; font-size: 13.5px; color: var(--text); }
+    .big-timer {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--primary);
+      background: #fff;
+      padding: 4px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--faint);
     }
 
-    .pred-cards { display: grid; grid-template-columns: 1.2fr 0.8fr 1fr; gap: 8px; }
-    .pred-tile {
-      border-radius: 14px; padding: 12px 8px; text-align: center;
-      background: #F8FAFC; border: 1.5px solid #E2E8F0;
-      transition: transform 0.15s ease;
+    .master-hero {
+      background: linear-gradient(135deg, #0F172A, #1E293B);
+      color: #fff;
+      border-radius: 14px;
+      padding: 14px;
+      display: grid;
+      grid-template-columns: 1.3fr 0.7fr 1fr;
+      gap: 8px;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 10px;
+      transition: transform 0.15s;
     }
-    .pred-tile.flash { transform: scale(1.04); border-color: var(--primary); }
-    .pred-tile small {
-      display: block; font-size: 10px; font-weight: 700; color: var(--muted);
-      margin-bottom: 4px; text-transform: uppercase;
+    .master-hero.flash { transform: scale(1.02); }
+    .master-hero small {
+      display: block;
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #94A3B8;
+      margin-bottom: 4px;
+      font-weight: 700;
     }
-    .pred-tile .val { font-family: 'Orbitron', sans-serif; font-size: 18px; font-weight: 900; }
-    .val-big { color: var(--amber); }
-    .val-small { color: var(--blue); }
-    .val-green { color: var(--green); }
-    .val-red { color: var(--red); }
+    .master-hero .m-val {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 22px;
+      font-weight: 900;
+    }
+    .c-big { color: #FBBF24; }
+    .c-small { color: #60A5FA; }
+    .c-green { color: #34D399; }
+    .c-red { color: #F87171; }
 
-    .consensus-strip { margin-top: 10px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
-    .mini-logic {
-      background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px;
-      padding: 5px 2px; text-align: center; font-size: 10px; cursor: pointer;
-      transition: all 0.15s;
+    /* Vote Progress Bar */
+    .vote-bar-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 12px;
     }
-    .mini-logic.active-mini {
-      border-color: var(--primary);
-      background: var(--faint);
+    .vote-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
     }
-    .mini-logic span { display: block; color: var(--muted); font-weight: 700; font-size: 9px; }
-    .mini-logic strong { font-weight: 800; font-size: 11px; display: block; }
-    .mini-logic small { font-size: 8.5px; color: var(--muted); font-weight: 700; display: block; }
+    .vote-track {
+      width: 100%;
+      height: 8px;
+      background: #DBEAFE;
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+    }
+    .vote-fill-big {
+      background: linear-gradient(90deg, #F59E0B, #D97706);
+      height: 100%;
+      transition: width 0.3s ease;
+    }
 
-    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .stat-box {
-      border-radius: 12px; padding: 10px 8px; text-align: center;
-      border: 1.5px dashed #CBD5E1; background: #F8FAFC;
+    /* Last 10 API Results Strip */
+    .last10-row {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 4px;
     }
-    .stat-box span { display: block; font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
-    .stat-box strong { font-size: 18px; font-weight: 800; display: block; margin-top: 2px; }
-    .stat-win { border-color: #6EE7B7; background: #ECFDF5; color: #059669; }
-    .stat-loss { border-color: #FCA5A5; background: #FEF2F2; color: #DC2626; }
-    .stat-acc { border-color: #93C5FD; background: #EFF6FF; color: #2563EB; }
-    .stat-maxw { border-color: #34D399; background: #F0FDF4; color: #047857; }
-    .stat-maxl { border-color: #F87171; background: #FFF1F2; color: #B91C1C; }
-    .stat-streak { border-color: #FCD34D; background: #FFFBEB; color: #B45309; }
-
-    .history-wrap { max-height: 290px; overflow-y: auto; border-radius: 10px; border: 1px solid #E2E8F0; }
-    table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
-    thead th {
-      position: sticky; top: 0; background: #F1F5F9; color: var(--muted);
-      font-weight: 700; text-align: center; padding: 8px 4px; font-size: 10px;
-      text-transform: uppercase; border-bottom: 1px solid #E2E8F0;
+    .l10-ball {
+      height: 28px;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1;
     }
-    tbody td { padding: 8px 4px; text-align: center; border-bottom: 1px solid #F1F5F9; font-weight: 600; }
+    .l10-ball span { font-size: 7.5px; opacity: 0.9; margin-top: 1px; }
 
-    .badge { padding: 2px 7px; border-radius: 6px; font-size: 10px; font-weight: 800; display: inline-block; }
-    .b-big { background: #FEF3C7; color: #D97706; }
-    .b-small { background: #DBEAFE; color: #2563EB; }
-    .b-win { background: #D1FAE5; color: #059669; }
-    .b-loss { background: #FEE2E2; color: #DC2626; }
-    .b-pend { background: #E2E8F0; color: #475569; }
-
-    .num-ball {
-      width: 22px; height: 22px; border-radius: 50%; display: inline-flex;
-      align-items: center; justify-content: center; color: #fff; font-size: 11px; font-weight: 800;
-    }
     .ball-green { background: var(--green); }
     .ball-red { background: var(--red); }
     .ball-violet-red { background: linear-gradient(135deg, var(--red) 50%, #8B5CF6 50%); }
     .ball-violet-green { background: linear-gradient(135deg, var(--green) 50%, #8B5CF6 50%); }
 
-    .reset-btn {
-      background: var(--faint); color: var(--primary); border: none;
-      padding: 4px 10px; border-radius: 6px; font-size: 10px; font-weight: 800; cursor: pointer;
+    /* CSV Upload & Controls */
+    .csv-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .csv-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .csv-select {
+      border: 1.5px solid var(--border);
+      background: #F8FAFC;
+      border-radius: 9px;
+      padding: 7px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text);
+      outline: none;
+    }
+    .btn {
+      border: none;
+      border-radius: 9px;
+      padding: 8px 12px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-primary { background: var(--primary); color: #fff; flex: 1; }
+    .btn-soft { background: var(--faint); color: var(--primary); }
+    .btn-gray { background: #F1F5F9; color: var(--text); border: 1px solid var(--border); }
+
+    .csv-meta-box {
+      font-size: 10.5px;
+      color: var(--muted);
+      background: #F8FAFC;
+      border: 1px dashed #CBD5E1;
+      border-radius: 10px;
+      padding: 8px 10px;
+      line-height: 1.45;
+    }
+    .csv-meta-box strong { color: var(--text); }
+
+    .toggles-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .toggle-pill {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .toggle-pill input { accent-color: var(--primary); width: 15px; height: 15px; cursor: pointer; }
+
+    /* Comparison Table of All Logics */
+    .comp-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+    }
+    .logic-card {
+      background: #F8FAFC;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 10px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .logic-card.selected {
+      border-color: var(--primary);
+      background: #FFF5F5;
+      box-shadow: 0 3px 10px rgba(220, 38, 38, 0.12);
+    }
+    .lc-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+    .lc-name { font-size: 11px; font-weight: 800; color: var(--text); }
+    .lc-pred {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    .lc-detail {
+      font-size: 9.5px;
+      color: var(--muted);
+      margin-bottom: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .lc-stats {
+      display: flex;
+      justify-content: space-between;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--muted);
+      border-top: 1px solid rgba(0, 0, 0, 0.05);
+      padding-top: 4px;
     }
 
-    .bg-note {
-      font-size: 10.5px; color: var(--muted); text-align: center;
-      background: #F1F5F9; padding: 8px 10px; border-radius: 10px;
+    /* Stats Dashboard */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+    .stat-box {
+      border-radius: 12px;
+      padding: 9px 6px;
+      text-align: center;
+      border: 1.5px dashed #CBD5E1;
+      background: #F8FAFC;
+    }
+    .stat-box span { display: block; font-size: 9.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .stat-box strong { display: block; font-size: 17px; font-weight: 800; margin-top: 2px; }
+    .s-win { border-color: #6EE7B7; background: #ECFDF5; color: #059669; }
+    .s-loss { border-color: #FCA5A5; background: #FEF2F2; color: #DC2626; }
+    .s-acc { border-color: #93C5FD; background: #EFF6FF; color: #2563EB; }
+    .s-mw { border-color: #34D399; background: #F0FDF4; color: #047857; }
+    .s-ml { border-color: #F87171; background: #FFF1F2; color: #B91C1C; }
+    .s-st { border-color: #FCD34D; background: #FFFBEB; color: #B45309; }
+
+    /* History Table */
+    .hist-wrap {
+      max-height: 360px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 11px; }
+    thead th {
+      position: sticky;
+      top: 0;
+      background: #F1F5F9;
+      color: var(--muted);
+      font-size: 9.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 8px 4px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+    tbody td {
+      padding: 7px 4px;
+      text-align: center;
+      border-bottom: 1px solid #F1F5F9;
+      font-weight: 600;
     }
 
-    .footer-credit { text-align: center; font-size: 11px; color: var(--muted); font-weight: 600; margin-top: 4px; }
+    .badge { padding: 2px 6px; border-radius: 6px; font-size: 9.5px; font-weight: 800; display: inline-block; }
+    .b-big { background: #FEF3C7; color: #D97706; }
+    .b-small { background: #DBEAFE; color: #2563EB; }
+    .b-win { background: #D1FAE5; color: #059669; }
+    .b-loss { background: #FEE2E2; color: #DC2626; }
+    .b-pend { background: #E2E8F0; color: #475569; }
+    .b-hit { background: #EDE9FE; color: #7C3AED; margin-left: 3px; }
+    .b-muted { background: #F1F5F9; color: #64748B; }
+
+    .num-pill {
+      width: 20px; height: 20px; border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 10.5px; font-weight: 800;
+    }
+
+    .sync-footer {
+      font-size: 10px;
+      color: var(--muted);
+      text-align: center;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+    }
+
+    .credit {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-top: 2px;
+    }
   </style>
 </head>
 <body>
@@ -203,128 +448,193 @@
 <div class="app">
   <div class="header">
     <div>
-      <h1>WINGO 30S 24/7</h1>
-      <span>Zero-Delay Stream • Per-Logic 24/7 Engine</span>
+      <h1>MASTER WINGO AI</h1>
+      <p>24/7 Background Voting Engine • 30s & 1Min Live</p>
     </div>
-    <div class="live-pill">
-      <div class="dot"></div>
-      <span id="api-status">INSTANT LIVE</span>
+    <div class="live-badge">
+      <div class="live-dot"></div>
+      <span id="conn-status">24/7 LIVE</span>
     </div>
   </div>
 
+  <!-- Mode Switcher (Both run simultaneously 24/7 in background) -->
+  <div class="mode-bar">
+    <button class="mode-btn active" id="mode-btn-30S" data-mode="30S">
+      <div>
+        <div class="m-title">WinGo 30s</div>
+        <div style="font-size:9.5px; color:var(--muted); font-weight:600;" id="m-sub-30S">0W / 0L</div>
+      </div>
+      <div class="m-timer" id="m-timer-30S">00:30</div>
+    </button>
+    <button class="mode-btn" id="mode-btn-1M" data-mode="1M">
+      <div>
+        <div class="m-title">WinGo 1Min</div>
+        <div style="font-size:9.5px; color:var(--muted); font-weight:600;" id="m-sub-1M">0W / 0L</div>
+      </div>
+      <div class="m-timer" id="m-timer-1M">01:00</div>
+    </button>
+  </div>
+
   <div class="content">
+    <!-- Master Final Prediction Card -->
     <div class="card">
-      <div class="section-label">
-        <span>Select Prediction Logic</span>
-        <span id="active-logic-tag" style="color:var(--primary);">PRO REX</span>
+      <div class="sec-head">
+        <span class="sec-title" id="active-mode-heading">WinGo 30s • Master Final Voting</span>
+        <span class="sec-tag" id="dual-signal-badge">NO CSV</span>
       </div>
-      <div class="logic-grid" id="logic-buttons">
-        <button class="logic-btn" data-logic="S1">S1</button>
-        <button class="logic-btn" data-logic="S2">S2</button>
-        <button class="logic-btn" data-logic="S3">S3</button>
-        <button class="logic-btn active" data-logic="PRO">PRO</button>
-        <button class="logic-btn" data-logic="AI">AI</button>
+
+      <div class="period-strip">
+        <div>
+          <small>TARGET PERIOD (BIGINT 17-DIGIT)</small>
+          <strong id="target-period">Syncing...</strong>
+        </div>
+        <div class="big-timer" id="active-timer">00:30</div>
       </div>
-      <div class="logic-desc" id="logic-desc">
-        <strong>PRO REX Weighted:</strong> ((n1×4) + (n2×2) + n3 + (period×3)) % 2 !== 0
+
+      <div class="master-hero" id="master-hero">
+        <div>
+          <small>Final Prediction</small>
+          <div class="m-val" id="master-bs">--</div>
+        </div>
+        <div>
+          <small>Top Num</small>
+          <div class="m-val" id="master-num" style="color:#fff;">--</div>
+        </div>
+        <div>
+          <small>Consensus</small>
+          <div class="m-val" id="master-conf" style="font-size:18px; color:#34D399;">--%</div>
+        </div>
+      </div>
+
+      <div class="vote-bar-wrap">
+        <div class="vote-labels">
+          <span style="color:#D97706;" id="vote-big-label">BIG Votes: 0</span>
+          <span style="color:#2563EB;" id="vote-small-label">SMALL Votes: 0</span>
+        </div>
+        <div class="vote-track">
+          <div class="vote-fill-big" id="vote-fill-big" style="width:50%;"></div>
+        </div>
+      </div>
+
+      <div class="sec-head" style="margin-bottom:6px;">
+        <span class="sec-title">Last 10 API Results (Newest Left)</span>
+        <span style="font-size:10px; font-weight:700; color:var(--muted);" id="last10-ratio">0B / 0S</span>
+      </div>
+      <div class="last10-row" id="last10-row"></div>
+    </div>
+
+    <!-- CSV Upload & Pattern Settings -->
+    <div class="card">
+      <div class="sec-head">
+        <span class="sec-title">CSV Dataset & Engine Controls</span>
+        <button class="btn btn-soft" id="clear-csv-btn" style="padding:3px 8px; font-size:9.5px;">Clear CSV</button>
+      </div>
+
+      <div class="csv-controls">
+        <div class="csv-row">
+          <input type="file" id="csv-file-input" accept=".csv,text/csv" style="display:none;" />
+          <select id="csv-target-mode" class="csv-select">
+            <option value="ACTIVE">Active Mode Only</option>
+            <option value="BOTH">Both (30s & 1Min)</option>
+          </select>
+          <button class="btn btn-primary" id="upload-csv-btn">Upload CSV Dataset</button>
+        </div>
+
+        <div class="csv-meta-box" id="csv-meta-box">
+          No CSV uploaded for this mode yet. RSA 5 Logics are voting live — upload CSV to enable <strong>Pair Voting + 3D + 4D Pattern Analysis</strong>.
+        </div>
+
+        <div class="toggles-row">
+          <label class="toggle-pill">
+            <span>Pair Live History</span>
+            <input type="checkbox" id="toggle-pair-live" checked />
+          </label>
+          <label class="toggle-pill">
+            <span>Reverse 3D/4D Order</span>
+            <input type="checkbox" id="toggle-dual-rev" />
+          </label>
+        </div>
       </div>
     </div>
 
+    <!-- All-Logic Live Comparison Grid -->
     <div class="card">
-      <div class="status-row">
-        <div class="period-box">
-          <small>WIN GO 30S PERIOD</small>
-          <strong id="period-display">Syncing...</strong>
-        </div>
-        <div class="timer-box" id="timer-display">00:30</div>
+      <div class="sec-head">
+        <span class="sec-title">All Logics Comparison (Click to View History)</span>
+        <span class="sec-tag" id="selected-logic-pill">MASTER</span>
       </div>
-
-      <div class="pred-cards" id="pred-cards-row">
-        <div class="pred-tile">
-          <small>Big / Small</small>
-          <div class="val" id="pred-bs">--</div>
-        </div>
-        <div class="pred-tile">
-          <small>Number</small>
-          <div class="val" id="pred-num" style="color:var(--primary);">--</div>
-        </div>
-        <div class="pred-tile">
-          <small>Color</small>
-          <div class="val" id="pred-col" style="font-size:14px; line-height:24px;">--</div>
-        </div>
-      </div>
-
-      <div class="section-label" style="margin-top:12px; margin-bottom:5px;">
-        <span>All 5 Logics (24/7 Background)</span>
-        <span>W / L Summary</span>
-      </div>
-      <div class="consensus-strip" id="all-logics-strip">
-        <div class="mini-logic"><span>S1</span><strong>-</strong><small>0W/0L</small></div>
-        <div class="mini-logic"><span>S2</span><strong>-</strong><small>0W/0L</small></div>
-        <div class="mini-logic"><span>S3</span><strong>-</strong><small>0W/0L</small></div>
-        <div class="mini-logic"><span>PRO</span><strong>-</strong><small>0W/0L</small></div>
-        <div class="mini-logic"><span>AI</span><strong>-</strong><small>0W/0L</small></div>
-      </div>
+      <div class="comp-grid" id="comp-grid"></div>
     </div>
 
+    <!-- Selected Logic Stats & Streaks -->
     <div class="card">
-      <div class="section-label">
-        <span id="stats-heading-logic">PRO Stats & Streaks</span>
-        <button class="reset-btn" id="reset-stats-btn">Reset Logic</button>
+      <div class="sec-head">
+        <span class="sec-title" id="stats-title">MASTER • Performance & Streaks</span>
+        <div style="display:flex; gap:5px;">
+          <button class="btn btn-soft" id="reset-logic-btn" style="padding:3px 8px; font-size:9.5px;">Reset Logic</button>
+          <button class="btn btn-gray" id="reset-all-btn" style="padding:3px 8px; font-size:9.5px;">Reset Mode</button>
+        </div>
       </div>
       <div class="stats-grid">
-        <div class="stat-box stat-win"><span>Total Win</span><strong id="stat-win">0</strong></div>
-        <div class="stat-box stat-loss"><span>Total Loss</span><strong id="stat-loss">0</strong></div>
-        <div class="stat-box stat-acc"><span>Accuracy</span><strong id="stat-acc">0%</strong></div>
-        <div class="stat-box stat-maxw"><span>Max Win</span><strong id="stat-max-win">0</strong></div>
-        <div class="stat-box stat-maxl"><span>Max Loss</span><strong id="stat-max-loss">0</strong></div>
-        <div class="stat-box stat-streak"><span>Current Streak</span><strong id="stat-cur-streak">0</strong></div>
+        <div class="stat-box s-win"><span>Total Win</span><strong id="st-win">0</strong></div>
+        <div class="stat-box s-loss"><span>Total Loss</span><strong id="st-loss">0</strong></div>
+        <div class="stat-box s-acc"><span>Accuracy</span><strong id="st-acc">0%</strong></div>
+        <div class="stat-box s-mw"><span>Max Win</span><strong id="st-maxw">0</strong></div>
+        <div class="stat-box s-ml"><span>Max Loss</span><strong id="st-maxl">0</strong></div>
+        <div class="stat-box s-st"><span>Streak / HIT</span><strong id="st-streak">0</strong></div>
       </div>
     </div>
 
+    <!-- Unlimited Saved Prediction History -->
     <div class="card">
-      <div class="section-label">
-        <span id="history-heading-logic">PRO Saved Predictions</span>
-        <span id="history-count">0 Saved</span>
+      <div class="sec-head">
+        <span class="sec-title" id="history-title">MASTER • Saved Prediction History</span>
+        <span class="sec-tag" id="history-count">0 Records</span>
       </div>
-      <div class="history-wrap">
+      <div class="hist-wrap">
         <table>
           <thead>
             <tr>
               <th>Period</th>
-              <th>Logic</th>
               <th>Pred</th>
               <th>Actual</th>
-              <th>Result</th>
+              <th>Status</th>
             </tr>
           </thead>
           <tbody id="history-tbody">
-            <tr><td colspan="5" style="color:var(--muted); padding:16px;">Waiting for predictions...</td></tr>
+            <tr><td colspan="4" style="color:var(--muted); padding:16px;">Syncing 24/7 server history...</td></tr>
           </tbody>
         </table>
       </div>
     </div>
 
-    <div class="bg-note" id="bg-sync-info">
-      All 5 logics run 24/7 in background on server even when switched or when browser is closed.
+    <div class="sync-footer" id="sync-footer">
+      24/7 Render Background Engine Active • Both 30s & 1Min auto-predict even when browser is closed.
     </div>
-
-    <div class="footer-credit">this web is made by arpit</div>
+    <div class="credit">this web is made by arpit</div>
   </div>
 </div>
 
 <script>
-  const LOGIC_INFO = {
-    S1: '<strong>S1 (Pattern + Momentum):</strong> (n1 + n2 + n3 + periodLast4) % 2 === 0',
-    S2: '<strong>S2 (Reversal Logic):</strong> ((periodLast4 × 2) + n1 - n2) % 2 !== 0',
-    S3: '<strong>S3 (Digit Sum Matrix):</strong> (sumDigits(periodLast4) + sumDigits(n1 + n2)) % 2 === 0',
-    PRO: '<strong>PRO REX (Weighted Formula):</strong> ((n1 × 4) + (n2 × 2) + n3 + (periodLast4 × 3)) % 2 !== 0',
-    AI: '<strong>AI Hash Engine:</strong> ((periodLast4 × 13 + serverFactor × 7) % 100) > 49'
+  const LOGIC_LABELS = {
+    MASTER: 'MASTER VOTE',
+    PAIR: '2D Pair CSV',
+    PAT3D: '3-Digit CSV',
+    PAT4D: '4-Digit CSV',
+    DUAL: '3D+4D Signal',
+    PRO: 'PRO REX',
+    S1: 'S1 Momentum',
+    S2: 'S2 Reversal',
+    S3: 'S3 Matrix',
+    AI: 'AI Hash'
   };
+  const DISPLAY_ORDER = ['MASTER', 'PAIR', 'PAT3D', 'PAT4D', 'DUAL', 'PRO', 'S1', 'S2', 'S3', 'AI'];
 
+  let fullState = null;
+  let activeMode = '30S';
+  let activeLogic = 'MASTER';
+  let serverOffsetMs = 0;
   let lastRenderedPeriod = '';
-  let lastRenderedLogic = '';
-  let serverClockOffsetMs = 0;
 
   function getBallClass(num) {
     if (num === 0) return 'ball-violet-red';
@@ -332,206 +642,339 @@
     return num % 2 === 0 ? 'ball-red' : 'ball-green';
   }
 
-  function updateSyncedClock() {
-    const syncedNow = Date.now() + serverClockOffsetMs;
+  function formatTimer(sec) {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${m < 10 ? '0' + m : m}:${s < 10 ? '0' + s : s}`;
+  }
+
+  function updateClocks() {
+    const syncedNow = Date.now() + serverOffsetMs;
     const d = new Date(syncedNow);
-    const totalMsToday = (d.getUTCHours() * 3600000) + (d.getUTCMinutes() * 60000) + (d.getUTCSeconds() * 1000) + d.getUTCMilliseconds();
-    const remainingMs = 30000 - (totalMsToday % 30000);
-    const sec = Math.max(1, Math.ceil(remainingMs / 1000));
-    document.getElementById('timer-display').innerText = `00:${sec < 10 ? '0' + sec : sec}`;
+    const totalMs = (d.getUTCHours() * 3600000) + (d.getUTCMinutes() * 60000) + (d.getUTCSeconds() * 1000) + d.getUTCMilliseconds();
+
+    const rem30 = Math.max(1, Math.ceil((30000 - (totalMs % 30000)) / 1000));
+    const rem60 = Math.max(1, Math.ceil((60000 - (totalMs % 60000)) / 1000));
+
+    document.getElementById('m-timer-30S').innerText = formatTimer(rem30);
+    document.getElementById('m-timer-1M').innerText = formatTimer(rem60);
+    document.getElementById('active-timer').innerText = formatTimer(activeMode === '30S' ? rem30 : rem60);
   }
 
-  async function switchLogic(logicCode) {
-    const res = await fetch('/api/logic', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ logic: logicCode })
-    });
-    if (res.ok) {
-      renderUI(await res.json());
+  function renderUI() {
+    if (!fullState || !fullState.ok) return;
+
+    const m30 = fullState.modes['30S'];
+    const m1m = fullState.modes['1M'];
+    if (m30?.logicStats?.MASTER) {
+      document.getElementById('m-sub-30S').innerText = `${m30.logicStats.MASTER.win}W / ${m30.logicStats.MASTER.loss}L`;
     }
-  }
-
-  function renderUI(data) {
-    if (!data || !data.ok) return;
-
-    if (data.serverNowMs) {
-      serverClockOffsetMs = data.serverNowMs - Date.now();
-    }
-    updateSyncedClock();
-
-    const logic = data.selectedLogic || 'PRO';
-    document.querySelectorAll('.logic-btn').forEach(b => {
-      b.classList.toggle('active', b.dataset.logic === logic);
-    });
-    document.getElementById('active-logic-tag').innerText = logic === 'PRO' ? 'PRO REX' : logic;
-    document.getElementById('logic-desc').innerHTML = LOGIC_INFO[logic] || '';
-    document.getElementById('stats-heading-logic').innerText = `${logic} Stats & Streaks`;
-    document.getElementById('history-heading-logic').innerText = `${logic} Saved Predictions`;
-
-    const isSwitch =
-      (lastRenderedPeriod && lastRenderedPeriod !== data.currentPeriod) ||
-      (lastRenderedLogic && lastRenderedLogic !== logic);
-
-    lastRenderedPeriod = data.currentPeriod || '';
-    lastRenderedLogic = logic;
-    document.getElementById('period-display').innerText = data.currentPeriod || '--';
-
-    const pred = data.prediction || {};
-    const predBsEl = document.getElementById('pred-bs');
-    const predNumEl = document.getElementById('pred-num');
-    const predColEl = document.getElementById('pred-col');
-
-    predBsEl.innerText = pred.predBS || '--';
-    predBsEl.className = 'val ' + (pred.predBS === 'BIG' ? 'val-big' : 'val-small');
-    predNumEl.innerText = pred.predNum !== undefined ? pred.predNum : '--';
-    predColEl.innerText = pred.predCol || '--';
-    predColEl.className = 'val ' + ((pred.predCol || '').includes('GREEN') ? 'val-green' : 'val-red');
-
-    if (isSwitch) {
-      document.querySelectorAll('#pred-cards-row .pred-tile').forEach(tile => {
-        tile.classList.add('flash');
-        setTimeout(() => tile.classList.remove('flash'), 220);
-      });
+    if (m1m?.logicStats?.MASTER) {
+      document.getElementById('m-sub-1M').innerText = `${m1m.logicStats.MASTER.win}W / ${m1m.logicStats.MASTER.loss}L`;
     }
 
-    const allLogics = data.allLogics || {};
-    const allLogicStats = data.allLogicStats || {};
-    const stripEl = document.getElementById('all-logics-strip');
-    stripEl.innerHTML = ['S1', 'S2', 'S3', 'PRO', 'AI'].map(key => {
-      const item = allLogics[key] || { bs: '-', num: '-' };
-      const lStat = allLogicStats[key] || { win: 0, loss: 0 };
-      const col = item.bs === 'BIG' ? 'color:var(--amber)' : 'color:var(--blue)';
+    const modeData = fullState.modes[activeMode];
+    if (!modeData) return;
+
+    document.getElementById('active-mode-heading').innerText =
+      `${activeMode === '30S' ? 'WinGo 30s' : 'WinGo 1Min'} • Master Final Voting`;
+
+    const isNewPeriod = lastRenderedPeriod && lastRenderedPeriod !== `${activeMode}:${modeData.currentPeriod}`;
+    lastRenderedPeriod = `${activeMode}:${modeData.currentPeriod}`;
+    document.getElementById('target-period').innerText = modeData.currentPeriod || 'Syncing...';
+
+    // Master Hero
+    const bd = modeData.breakdown || {};
+    const master = bd.MASTER || {};
+    const dual = bd.DUAL || {};
+
+    document.getElementById('dual-signal-badge').innerText = modeData.csvMeta?.loaded
+      ? (dual.signal || 'CSV READY')
+      : 'ALGO MODE (NO CSV)';
+
+    const mBsEl = document.getElementById('master-bs');
+    mBsEl.innerText = master.predBS || '--';
+    mBsEl.className = 'm-val ' + (master.predBS === 'BIG' ? 'c-big' : master.predBS === 'SMALL' ? 'c-small' : '');
+
+    const topNumsText = Array.isArray(master.topNumbers) && master.topNumbers.length > 0
+      ? master.topNumbers.slice(0, 2).join('/')
+      : (master.predNum !== undefined && master.predNum !== null ? master.predNum : '--');
+    document.getElementById('master-num').innerText = topNumsText;
+    document.getElementById('master-conf').innerText = `${master.confidence ?? 0}%`;
+
+    if (isNewPeriod) {
+      const hero = document.getElementById('master-hero');
+      hero.classList.add('flash');
+      setTimeout(() => hero.classList.remove('flash'), 240);
+    }
+
+    const bVotes = master.bigVotes ?? 0;
+    const sVotes = master.smallVotes ?? 0;
+    const totVotes = bVotes + sVotes;
+    const bPct = totVotes > 0 ? Math.round((bVotes / totVotes) * 100) : 50;
+    document.getElementById('vote-big-label').innerText = `BIG Votes: ${bVotes} (${bPct}%)`;
+    document.getElementById('vote-small-label').innerText = `SMALL Votes: ${sVotes} (${100 - bPct}%)`;
+    document.getElementById('vote-fill-big').style.width = `${bPct}%`;
+
+    // Last 10 API Results
+    const l10 = modeData.latest10 || [];
+    const l10Big = l10.filter(x => x.size === 'BIG').length;
+    document.getElementById('last10-ratio').innerText = `${l10Big}B / ${l10.length - l10Big}S`;
+    document.getElementById('last10-row').innerHTML = l10.map(item => `
+      <div class="l10-ball ${getBallClass(item.number)}" title="Period ${item.issueNumber}">
+        ${item.number}
+        <span>${item.size[0]}</span>
+      </div>
+    `).join('');
+
+    // CSV Meta & Toggles
+    const cm = modeData.csvMeta || {};
+    const metaBox = document.getElementById('csv-meta-box');
+    if (cm.loaded) {
+      metaBox.innerHTML = `
+        <strong>Loaded:</strong> ${cm.fileName} (${cm.validDigits.toLocaleString()} valid digits)<br>
+        <strong>Pairs:</strong> ${cm.pairTransitions.toLocaleString()} •
+        <strong>3D:</strong> ${cm.transitions3D.toLocaleString()} •
+        <strong>4D:</strong> ${cm.transitions4D.toLocaleString()}
+        (${cm.strictModeUsed ? 'Strict Consecutive' : 'Row Consecutive'})
+      `;
+    } else {
+      metaBox.innerHTML = `
+        No CSV uploaded for <strong>${activeMode}</strong>. RSA 5 Logics are voting live — upload CSV to activate <strong>Pair Voting + 3D + 4D Patterns</strong>.
+      `;
+    }
+
+    document.getElementById('toggle-pair-live').checked = Boolean(modeData.settings?.pairUseLiveHistory);
+    document.getElementById('toggle-dual-rev').checked = Boolean(modeData.settings?.dualReverseOrder);
+
+    // All-Logic Comparison Cards
+    document.getElementById('selected-logic-pill').innerText = LOGIC_LABELS[activeLogic] || activeLogic;
+    const compGrid = document.getElementById('comp-grid');
+    compGrid.innerHTML = DISPLAY_ORDER.map(key => {
+      const item = bd[key] || { predBS: '--', detail: '' };
+      const st = modeData.logicStats?.[key] || { win: 0, loss: 0, accuracy: 0, maxWin: 0, maxLoss: 0 };
+      let badgeCls = 'b-muted';
+      if (item.predBS === 'BIG') badgeCls = 'b-big';
+      else if (item.predBS === 'SMALL') badgeCls = 'b-small';
+
+      const numTxt = item.predNum !== null && item.predNum !== undefined ? ` (${item.predNum})` : '';
       return `
-        <div class="mini-logic ${key === logic ? 'active-mini' : ''}" data-mini-logic="${key}">
-          <span>${key}</span>
-          <strong style="${col}">${item.bs[0]} (${item.num})</strong>
-          <small>${lStat.win}W/${lStat.loss}L</small>
+        <div class="logic-card ${key === activeLogic ? 'selected' : ''}" data-logic-key="${key}">
+          <div class="lc-top">
+            <span class="lc-name">${LOGIC_LABELS[key] || key}</span>
+            <span class="lc-pred ${badgeCls}">${item.predBS}${numTxt}</span>
+          </div>
+          <div class="lc-detail">${item.detail || '--'}</div>
+          <div class="lc-stats">
+            <span style="color:#059669;">${st.win}W</span>
+            <span style="color:#DC2626;">${st.loss}L</span>
+            <span style="color:#2563EB;">${st.accuracy}%</span>
+            <span>MW:${st.maxWin} ML:${st.maxLoss}</span>
+          </div>
         </div>
       `;
     }).join('');
 
-    stripEl.querySelectorAll('.mini-logic').forEach(el => {
-      el.addEventListener('click', () => switchLogic(el.dataset.miniLogic));
+    compGrid.querySelectorAll('.logic-card').forEach(el => {
+      el.addEventListener('click', () => {
+        activeLogic = el.dataset.logicKey;
+        renderUI();
+      });
     });
 
-    const st = data.stats || {};
-    document.getElementById('stat-win').innerText = st.win ?? 0;
-    document.getElementById('stat-loss').innerText = st.loss ?? 0;
-    document.getElementById('stat-acc').innerText = `${st.accuracy ?? 0}%`;
-    document.getElementById('stat-max-win').innerText = st.maxWin ?? 0;
-    document.getElementById('stat-max-loss').innerText = st.maxLoss ?? 0;
+    // Selected Logic Stats
+    const selStats = modeData.logicStats?.[activeLogic] || {
+      win: 0, loss: 0, accuracy: 0, maxWin: 0, maxLoss: 0, curWinStreak: 0, curLossStreak: 0, exactHit: 0
+    };
+    document.getElementById('stats-title').innerText = `${LOGIC_LABELS[activeLogic] || activeLogic} • Performance`;
+    document.getElementById('st-win').innerText = selStats.win;
+    document.getElementById('st-loss').innerText = selStats.loss;
+    document.getElementById('st-acc').innerText = `${selStats.accuracy}%`;
+    document.getElementById('st-maxw').innerText = selStats.maxWin;
+    document.getElementById('st-maxl').innerText = selStats.maxLoss;
 
-    const streakEl = document.getElementById('stat-cur-streak');
-    if ((st.curWinStreak ?? 0) > 0) {
-      streakEl.innerText = `${st.curWinStreak}W`;
-      streakEl.style.color = '#059669';
-    } else if ((st.curLossStreak ?? 0) > 0) {
-      streakEl.innerText = `${st.curLossStreak}L`;
-      streakEl.style.color = '#DC2626';
-    } else {
-      streakEl.innerText = '0';
-      streakEl.style.color = '#B45309';
-    }
+    const streakTxt = selStats.curWinStreak > 0
+      ? `${selStats.curWinStreak}W`
+      : (selStats.curLossStreak > 0 ? `${selStats.curLossStreak}L` : '0');
+    document.getElementById('st-streak').innerText = `${streakTxt} / ${selStats.exactHit}H`;
 
-    const activePeriod = String(data.currentPeriod || '');
-    let pendingShown = false;
-    const hist = (data.history || []).filter(r => {
-      if (r.predBS === '-' || !r.predBS) return false;
-      if (r.status === 'PENDING') {
-        if (String(r.period) !== activePeriod || pendingShown) return false;
-        pendingShown = true;
-      }
-      return true;
-    });
+    // Unlimited Saved History for Selected Logic
+    const rows = modeData.histories?.[activeLogic] || [];
+    document.getElementById('history-title').innerText = `${LOGIC_LABELS[activeLogic] || activeLogic} • Saved History`;
+    document.getElementById('history-count').innerText = `${rows.length} Records`;
 
-    document.getElementById('history-count').innerText = `${hist.length} Saved`;
     const tbody = document.getElementById('history-tbody');
-
-    if (hist.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="5" style="color:var(--muted); padding:16px;">No saved predictions yet.</td></tr>';
+    if (rows.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="4" style="color:var(--muted); padding:16px;">No predictions logged yet.</td></tr>';
     } else {
-      tbody.innerHTML = hist.map(r => {
-        const shortPeriod = r.period.length > 6 ? '••' + r.period.slice(-6) : r.period;
-        const predHtml = `<span class="badge ${r.predBS === 'BIG' ? 'b-big' : 'b-small'}">${r.predBS} (${r.predNum})</span>`;
+      tbody.innerHTML = rows.map(r => {
+        const shortP = r.period.length > 6 ? '••' + r.period.slice(-6) : r.period;
+        const predCls = r.predBS === 'BIG' ? 'b-big' : r.predBS === 'SMALL' ? 'b-small' : 'b-muted';
+        const topDisp = Array.isArray(r.topNumbers) && r.topNumbers.length > 0
+          ? ` (${r.topNumbers.slice(0, 2).join('/')})`
+          : (r.predNum !== null && r.predNum !== undefined ? ` (${r.predNum})` : '');
 
         const actualHtml = r.actualNum === null || r.actualNum === undefined
-          ? '<span style="color:var(--muted)">Waiting...</span>'
-          : `<span class="num-ball ${getBallClass(r.actualNum)}">${r.actualNum}</span> <span style="font-size:10px; color:var(--muted);">${r.actualBS}</span>`;
+          ? '<span style="color:var(--muted);">Waiting...</span>'
+          : `<span class="num-pill ${getBallClass(r.actualNum)}">${r.actualNum}</span> <span style="font-size:10px; color:var(--muted);">${r.actualBS}</span>`;
 
-        let statusHtml = '';
-        if (r.status === 'WIN') statusHtml = '<span class="badge b-win">WIN</span>';
-        else if (r.status === 'LOSS') statusHtml = '<span class="badge b-loss">LOSS</span>';
-        else statusHtml = '<span class="badge b-pend">PENDING</span>';
+        let stHtml = '<span class="badge b-pend">PENDING</span>';
+        if (r.status === 'WIN') stHtml = '<span class="badge b-win">WIN</span>';
+        else if (r.status === 'LOSS') stHtml = '<span class="badge b-loss">LOSS</span>';
+        else if (r.status === 'SKIP') stHtml = '<span class="badge b-muted">SKIP</span>';
+
+        if (r.exactHit) stHtml += '<span class="badge b-hit">HIT</span>';
 
         return `
           <tr>
-            <td>${shortPeriod}</td>
-            <td style="font-size:10px; color:var(--primary); font-weight:800;">${r.logic}</td>
-            <td>${predHtml}</td>
+            <td>${shortP}</td>
+            <td><span class="badge ${predCls}">${r.predBS}${topDisp}</span></td>
             <td>${actualHtml}</td>
-            <td>${statusHtml}</td>
+            <td>${stHtml}</td>
           </tr>
         `;
       }).join('');
     }
 
-    if (data.lastApiSyncAt) {
-      const t = new Date(data.lastApiSyncAt).toLocaleTimeString();
-      document.getElementById('bg-sync-info').innerText =
-        `All 5 Logics Active 24/7 • Last 30s API Sync: ${t} • Viewing ${logic}`;
+    if (modeData.lastApiSyncAt) {
+      const t = new Date(modeData.lastApiSyncAt).toLocaleTimeString();
+      document.getElementById('sync-footer').innerText =
+        `24/7 Background Active • ${activeMode} Last API Sync: ${t} • Unlimited History Logging`;
     }
   }
 
-  async function fetchStateFallback() {
+  function applyServerPayload(data) {
+    if (!data || !data.ok) return;
+    fullState = data;
+    if (data.serverNowMs) {
+      serverOffsetMs = data.serverNowMs - Date.now();
+    }
+    updateClocks();
+    renderUI();
+  }
+
+  // Mode Switch Listeners
+  document.querySelectorAll('.mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeMode = btn.dataset.mode;
+      updateClocks();
+      renderUI();
+    });
+  });
+
+  // CSV Upload Handler
+  const csvInput = document.getElementById('csv-file-input');
+  document.getElementById('upload-csv-btn').addEventListener('click', () => csvInput.click());
+
+  csvInput.addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const btn = document.getElementById('upload-csv-btn');
+    btn.innerText = 'Analyzing CSV...';
+    btn.disabled = true;
+
+    try {
+      const text = await file.text();
+      const targetChoice = document.getElementById('csv-target-mode').value;
+      const modeToSend = targetChoice === 'BOTH' ? 'BOTH' : activeMode;
+
+      const res = await fetch('/api/upload-csv', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mode: modeToSend, fileName: file.name, csvText: text })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        alert('CSV Error: ' + (data.error || 'Invalid CSV format'));
+      } else {
+        applyServerPayload(data);
+      }
+    } catch (err) {
+      alert('Upload failed: ' + err.message);
+    } finally {
+      btn.innerText = 'Upload CSV Dataset';
+      btn.disabled = false;
+      csvInput.value = '';
+    }
+  });
+
+  document.getElementById('clear-csv-btn').addEventListener('click', async () => {
+    const res = await fetch('/api/clear-csv', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode: activeMode })
+    });
+    if (res.ok) applyServerPayload(await res.json());
+  });
+
+  // Settings Toggles
+  document.getElementById('toggle-pair-live').addEventListener('change', async (e) => {
+    const res = await fetch('/api/settings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode: activeMode, pairUseLiveHistory: e.target.checked })
+    });
+    if (res.ok) applyServerPayload(await res.json());
+  });
+
+  document.getElementById('toggle-dual-rev').addEventListener('change', async (e) => {
+    const res = await fetch('/api/settings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode: activeMode, dualReverseOrder: e.target.checked })
+    });
+    if (res.ok) applyServerPayload(await res.json());
+  });
+
+  // Reset Buttons
+  document.getElementById('reset-logic-btn').addEventListener('click', async () => {
+    const res = await fetch('/api/reset', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode: activeMode, logic: activeLogic })
+    });
+    if (res.ok) applyServerPayload(await res.json());
+  });
+
+  document.getElementById('reset-all-btn').addEventListener('click', async () => {
+    const res = await fetch('/api/reset', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode: activeMode, logic: 'ALL' })
+    });
+    if (res.ok) applyServerPayload(await res.json());
+  });
+
+  // SSE Stream + Fallback
+  async function fetchState() {
     try {
       const res = await fetch(`/api/state?ts=${Date.now()}`);
-      if (!res.ok) throw new Error('Failed');
-      const data = await res.json();
-      renderUI(data);
+      if (res.ok) applyServerPayload(await res.json());
     } catch (e) {}
   }
 
   function connectSSE() {
-    const evtSource = new EventSource('/api/stream');
-
-    evtSource.onopen = () => {
-      document.getElementById('api-status').innerText = 'INSTANT LIVE';
+    const es = new EventSource('/api/stream');
+    es.onopen = () => {
+      document.getElementById('conn-status').innerText = '24/7 LIVE';
     };
-
-    evtSource.onmessage = (event) => {
+    es.onmessage = (ev) => {
       try {
-        const data = JSON.parse(event.data);
-        renderUI(data);
+        applyServerPayload(JSON.parse(ev.data));
       } catch (e) {}
     };
-
-    evtSource.onerror = () => {
-      document.getElementById('api-status').innerText = 'SYNCING';
-      evtSource.close();
-      fetchStateFallback();
+    es.onerror = () => {
+      document.getElementById('conn-status').innerText = 'SYNCING';
+      es.close();
+      fetchState();
       setTimeout(connectSSE, 1500);
     };
   }
 
-  document.querySelectorAll('.logic-btn').forEach(btn => {
-    btn.addEventListener('click', () => switchLogic(btn.dataset.logic));
-  });
-
-  document.getElementById('reset-stats-btn').addEventListener('click', async () => {
-    const res = await fetch('/api/reset', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ all: false })
-    });
-    if (res.ok) {
-      renderUI(await res.json());
-    }
-  });
-
-  setInterval(updateSyncedClock, 250);
-
-  fetchStateFallback();
+  setInterval(updateClocks, 250);
+  fetchState();
   connectSSE();
 </script>
 </body>

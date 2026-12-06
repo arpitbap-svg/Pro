@@ -27,7 +27,7 @@
 
     .app {
       width: 100%;
-      max-width: 540px;
+      max-width: 560px;
       background: var(--bg);
       min-height: 100vh;
       display: flex;
@@ -39,7 +39,7 @@
     .header {
       background: linear-gradient(135deg, var(--primary), var(--dark));
       color: #fff;
-      padding: 14px 16px;
+      padding: 13px 15px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -47,19 +47,32 @@
       top: 0;
       z-index: 30;
     }
-    .header h1 { font-family: 'Orbitron', sans-serif; font-size: 14.5px; font-weight: 900; letter-spacing: 0.5px; }
-    .header p { font-size: 10px; opacity: 0.9; margin-top: 1px; }
+    .header h1 { font-family: 'Orbitron', sans-serif; font-size: 14px; font-weight: 900; letter-spacing: 0.5px; }
+    .header p { font-size: 9.5px; opacity: 0.9; margin-top: 1px; }
+
+    .header-actions { display: flex; align-items: center; gap: 7px; }
+    .del-all-btn {
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      color: #fff;
+      padding: 5px 9px;
+      border-radius: 10px;
+      font-size: 9.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .del-all-btn:active { transform: scale(0.95); }
 
     .live-badge {
       background: rgba(255, 255, 255, 0.18);
       border: 1px solid rgba(255, 255, 255, 0.35);
-      padding: 4px 10px;
+      padding: 4px 8px;
       border-radius: 20px;
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 700;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
     }
     .live-dot {
       width: 7px; height: 7px; border-radius: 50%; background: #4ADE80;
@@ -121,6 +134,7 @@
       justify-content: space-between;
       align-items: center;
       margin-bottom: 10px;
+      gap: 6px;
     }
     .sec-title {
       font-size: 11px;
@@ -135,7 +149,6 @@
       color: var(--primary);
     }
 
-    /* Master Verdict Box */
     .period-strip {
       display: flex;
       justify-content: space-between;
@@ -174,204 +187,139 @@
     }
     .master-hero.flash { transform: scale(1.02); }
     .master-hero small {
-      display: block;
-      font-size: 9px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: #94A3B8;
-      margin-bottom: 4px;
-      font-weight: 700;
+      display: block; font-size: 9px; text-transform: uppercase;
+      letter-spacing: 0.5px; color: #94A3B8; margin-bottom: 4px; font-weight: 700;
     }
-    .master-hero .m-val {
-      font-family: 'Orbitron', sans-serif;
-      font-size: 22px;
-      font-weight: 900;
-    }
+    .master-hero .m-val { font-family: 'Orbitron', sans-serif; font-size: 22px; font-weight: 900; }
     .c-big { color: #FBBF24; }
     .c-small { color: #60A5FA; }
-    .c-green { color: #34D399; }
-    .c-red { color: #F87171; }
 
-    /* Vote Progress Bar */
-    .vote-bar-wrap {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      margin-bottom: 12px;
-    }
-    .vote-labels {
-      display: flex;
-      justify-content: space-between;
-      font-size: 11px;
-      font-weight: 700;
-    }
-    .vote-track {
-      width: 100%;
-      height: 8px;
-      background: #DBEAFE;
-      border-radius: 8px;
-      overflow: hidden;
-      display: flex;
-    }
-    .vote-fill-big {
-      background: linear-gradient(90deg, #F59E0B, #D97706);
-      height: 100%;
-      transition: width 0.3s ease;
-    }
+    .vote-bar-wrap { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+    .vote-labels { display: flex; justify-content: space-between; font-size: 11px; font-weight: 800; }
+    .vote-track { width: 100%; height: 9px; background: #DBEAFE; border-radius: 8px; overflow: hidden; display: flex; }
+    .vote-fill-big { background: linear-gradient(90deg, #F59E0B, #D97706); height: 100%; transition: width 0.3s ease; }
 
-    /* Last 10 API Results Strip */
-    .last10-row {
+    /* Group Voting Summary (3 Groups: New 10 Arithmetic, RSA 5, CSV 3) */
+    .group-grid {
       display: grid;
-      grid-template-columns: repeat(10, 1fr);
-      gap: 4px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
     }
+    .group-pill {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 6px;
+      text-align: center;
+    }
+    .group-pill span { display: block; font-size: 9px; font-weight: 700; color: var(--muted); }
+    .group-pill strong { display: block; font-size: 11.5px; font-weight: 800; margin-top: 2px; }
+    .group-pill small { display: block; font-size: 9px; color: var(--muted); font-weight: 600; }
+
+    /* Live Calculation Vars Strip */
+    .vars-strip {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 8px;
+      font-size: 9.5px;
+      color: var(--muted);
+      font-weight: 600;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    .vars-strip strong { color: var(--text); }
+
+    /* Last 10 API Results */
+    .last10-row { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; }
     .l10-ball {
-      height: 28px;
-      border-radius: 8px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      color: #fff;
-      font-size: 11px;
-      font-weight: 800;
-      line-height: 1;
+      height: 28px; border-radius: 8px; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; color: #fff; font-size: 11px; font-weight: 800; line-height: 1;
     }
     .l10-ball span { font-size: 7.5px; opacity: 0.9; margin-top: 1px; }
-
     .ball-green { background: var(--green); }
     .ball-red { background: var(--red); }
     .ball-violet-red { background: linear-gradient(135deg, var(--red) 50%, #8B5CF6 50%); }
     .ball-violet-green { background: linear-gradient(135deg, var(--green) 50%, #8B5CF6 50%); }
 
-    /* CSV Upload & Controls */
-    .csv-controls {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .csv-row {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
+    /* CSV & Controls */
+    .csv-controls { display: flex; flex-direction: column; gap: 8px; }
+    .csv-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
     .csv-select {
-      border: 1.5px solid var(--border);
-      background: #F8FAFC;
-      border-radius: 9px;
-      padding: 7px 8px;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text);
-      outline: none;
+      border: 1.5px solid var(--border); background: #F8FAFC; border-radius: 9px;
+      padding: 7px 8px; font-size: 11px; font-weight: 700; color: var(--text); outline: none;
     }
     .btn {
-      border: none;
-      border-radius: 9px;
-      padding: 8px 12px;
-      font-size: 11px;
-      font-weight: 800;
-      cursor: pointer;
-      transition: transform 0.12s;
+      border: none; border-radius: 9px; padding: 8px 12px;
+      font-size: 11px; font-weight: 800; cursor: pointer; transition: transform 0.12s;
     }
     .btn:active { transform: scale(0.96); }
     .btn-primary { background: var(--primary); color: #fff; flex: 1; }
     .btn-soft { background: var(--faint); color: var(--primary); }
     .btn-gray { background: #F1F5F9; color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: #DC2626; color: #fff; }
 
     .csv-meta-box {
-      font-size: 10.5px;
-      color: var(--muted);
-      background: #F8FAFC;
-      border: 1px dashed #CBD5E1;
-      border-radius: 10px;
-      padding: 8px 10px;
-      line-height: 1.45;
+      font-size: 10.5px; color: var(--muted); background: #F8FAFC;
+      border: 1px dashed #CBD5E1; border-radius: 10px; padding: 8px 10px; line-height: 1.45;
     }
     .csv-meta-box strong { color: var(--text); }
 
-    .toggles-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
+    .toggles-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .toggle-pill {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: #F8FAFC;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 7px 10px;
-      font-size: 10.5px;
-      font-weight: 700;
-      cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center;
+      background: #F8FAFC; border: 1px solid var(--border); border-radius: 10px;
+      padding: 7px 10px; font-size: 10.5px; font-weight: 700; cursor: pointer;
     }
     .toggle-pill input { accent-color: var(--primary); width: 15px; height: 15px; cursor: pointer; }
 
-    /* Comparison Table of All Logics */
-    .comp-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 7px;
-    }
-    .logic-card {
-      background: #F8FAFC;
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      padding: 9px 10px;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    .logic-card.selected {
-      border-color: var(--primary);
-      background: #FFF5F5;
-      box-shadow: 0 3px 10px rgba(220, 38, 38, 0.12);
-    }
-    .lc-top {
+    /* Filter Tabs & Logic Cards */
+    .tab-row {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 4px;
+      gap: 5px;
+      margin-bottom: 9px;
+      overflow-x: auto;
+      scrollbar-width: none;
     }
-    .lc-name { font-size: 11px; font-weight: 800; color: var(--text); }
-    .lc-pred {
+    .tab-row::-webkit-scrollbar { display: none; }
+    .tab-pill {
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      background: #F8FAFC;
+      color: var(--muted);
+      padding: 5px 10px;
+      border-radius: 14px;
       font-size: 10px;
       font-weight: 800;
-      padding: 2px 6px;
-      border-radius: 6px;
+      cursor: pointer;
     }
-    .lc-detail {
-      font-size: 9.5px;
-      color: var(--muted);
-      margin-bottom: 5px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .lc-stats {
-      display: flex;
-      justify-content: space-between;
-      font-size: 9.5px;
-      font-weight: 700;
-      color: var(--muted);
-      border-top: 1px solid rgba(0, 0, 0, 0.05);
-      padding-top: 4px;
+    .tab-pill.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
     }
 
-    /* Stats Dashboard */
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 7px;
+    .comp-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+    .logic-card {
+      background: #F8FAFC; border: 1.5px solid var(--border); border-radius: 12px;
+      padding: 9px 10px; cursor: pointer; transition: all 0.15s;
     }
+    .logic-card.selected {
+      border-color: var(--primary); background: #FFF5F5;
+      box-shadow: 0 3px 10px rgba(220, 38, 38, 0.12);
+    }
+    .lc-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; margin-bottom: 3px; }
+    .lc-name { font-size: 10.5px; font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .lc-pred { font-size: 9.5px; font-weight: 800; padding: 2px 6px; border-radius: 6px; flex-shrink: 0; }
+    .lc-detail { font-size: 9.5px; color: var(--muted); margin-bottom: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .lc-stats { display: flex; justify-content: space-between; font-size: 9.5px; font-weight: 700; color: var(--muted); border-top: 1px solid rgba(0, 0, 0, 0.05); padding-top: 4px; }
+
+    /* Stats Dashboard */
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
     .stat-box {
-      border-radius: 12px;
-      padding: 9px 6px;
-      text-align: center;
-      border: 1.5px dashed #CBD5E1;
-      background: #F8FAFC;
+      border-radius: 12px; padding: 9px 6px; text-align: center;
+      border: 1.5px dashed #CBD5E1; background: #F8FAFC;
     }
     .stat-box span { display: block; font-size: 9.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
     .stat-box strong { display: block; font-size: 17px; font-weight: 800; margin-top: 2px; }
@@ -383,31 +331,14 @@
     .s-st { border-color: #FCD34D; background: #FFFBEB; color: #B45309; }
 
     /* History Table */
-    .hist-wrap {
-      max-height: 360px;
-      overflow-y: auto;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-    }
+    .hist-wrap { max-height: 360px; overflow-y: auto; border: 1px solid var(--border); border-radius: 10px; }
     table { width: 100%; border-collapse: collapse; font-size: 11px; }
     thead th {
-      position: sticky;
-      top: 0;
-      background: #F1F5F9;
-      color: var(--muted);
-      font-size: 9.5px;
-      font-weight: 800;
-      text-transform: uppercase;
-      padding: 8px 4px;
-      border-bottom: 1px solid var(--border);
-      text-align: center;
+      position: sticky; top: 0; background: #F1F5F9; color: var(--muted);
+      font-size: 9.5px; font-weight: 800; text-transform: uppercase;
+      padding: 8px 4px; border-bottom: 1px solid var(--border); text-align: center;
     }
-    tbody td {
-      padding: 7px 4px;
-      text-align: center;
-      border-bottom: 1px solid #F1F5F9;
-      font-weight: 600;
-    }
+    tbody td { padding: 7px 4px; text-align: center; border-bottom: 1px solid #F1F5F9; font-weight: 600; }
 
     .badge { padding: 2px 6px; border-radius: 6px; font-size: 9.5px; font-weight: 800; display: inline-block; }
     .b-big { background: #FEF3C7; color: #D97706; }
@@ -425,22 +356,10 @@
     }
 
     .sync-footer {
-      font-size: 10px;
-      color: var(--muted);
-      text-align: center;
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px;
+      font-size: 10px; color: var(--muted); text-align: center;
+      background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 8px;
     }
-
-    .credit {
-      text-align: center;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--muted);
-      margin-top: 2px;
-    }
+    .credit { text-align: center; font-size: 11px; font-weight: 700; color: var(--muted); margin-top: 2px; }
   </style>
 </head>
 <body>
@@ -449,15 +368,18 @@
   <div class="header">
     <div>
       <h1>MASTER WINGO AI</h1>
-      <p>24/7 Background Voting Engine • 30s & 1Min Live</p>
+      <p>RSA + CSV + 10 New Math Logics • 24/7 Engine</p>
     </div>
-    <div class="live-badge">
-      <div class="live-dot"></div>
-      <span id="conn-status">24/7 LIVE</span>
+    <div class="header-actions">
+      <button class="del-all-btn" id="delete-server-history-btn" title="Delete all 30s & 1m prediction history from server">Delete All History</button>
+      <div class="live-badge">
+        <div class="live-dot"></div>
+        <span id="conn-status">24/7 LIVE</span>
+      </div>
     </div>
   </div>
 
-  <!-- Mode Switcher (Both run simultaneously 24/7 in background) -->
+  <!-- Mode Switcher (30s & 1Min both run 24/7 simultaneously) -->
   <div class="mode-bar">
     <button class="mode-btn active" id="mode-btn-30S" data-mode="30S">
       <div>
@@ -480,12 +402,12 @@
     <div class="card">
       <div class="sec-head">
         <span class="sec-title" id="active-mode-heading">WinGo 30s • Master Final Voting</span>
-        <span class="sec-tag" id="dual-signal-badge">NO CSV</span>
+        <span class="sec-tag" id="top7-badge">TOP-7: --</span>
       </div>
 
       <div class="period-strip">
         <div>
-          <small>TARGET PERIOD (BIGINT 17-DIGIT)</small>
+          <small>TARGET PERIOD (17-DIGIT BIGINT)</small>
           <strong id="target-period">Syncing...</strong>
         </div>
         <div class="big-timer" id="active-timer">00:30</div>
@@ -493,7 +415,7 @@
 
       <div class="master-hero" id="master-hero">
         <div>
-          <small>Final Prediction</small>
+          <small>Final Master Vote</small>
           <div class="m-val" id="master-bs">--</div>
         </div>
         <div>
@@ -501,7 +423,7 @@
           <div class="m-val" id="master-num" style="color:#fff;">--</div>
         </div>
         <div>
-          <small>Consensus</small>
+          <small>Vote Strength</small>
           <div class="m-val" id="master-conf" style="font-size:18px; color:#34D399;">--%</div>
         </div>
       </div>
@@ -516,6 +438,19 @@
         </div>
       </div>
 
+      <!-- Group Voting Breakdown -->
+      <div class="group-grid" id="group-grid">
+        <div class="group-pill"><span>10 New Math</span><strong>--</strong><small>0B / 0S</small></div>
+        <div class="group-pill"><span>RSA 5 Logics</span><strong>--</strong><small>0B / 0S</small></div>
+        <div class="group-pill"><span>CSV Pair/3D/4D</span><strong>--</strong><small>0B / 0S</small></div>
+      </div>
+
+      <!-- Live Calculation Inputs -->
+      <div class="vars-strip" id="vars-strip">
+        N1: - • N2: - • N3: - • N4: - | P1: - • P2: - • P_last2: - • P_sum: - • P_root: -
+      </div>
+
+      <!-- Last 10 API Results -->
       <div class="sec-head" style="margin-bottom:6px;">
         <span class="sec-title">Last 10 API Results (Newest Left)</span>
         <span style="font-size:10px; font-weight:700; color:var(--muted);" id="last10-ratio">0B / 0S</span>
@@ -523,7 +458,7 @@
       <div class="last10-row" id="last10-row"></div>
     </div>
 
-    <!-- CSV Upload & Pattern Settings -->
+    <!-- CSV Upload & Engine Controls -->
     <div class="card">
       <div class="sec-head">
         <span class="sec-title">CSV Dataset & Engine Controls</span>
@@ -541,7 +476,7 @@
         </div>
 
         <div class="csv-meta-box" id="csv-meta-box">
-          No CSV uploaded for this mode yet. RSA 5 Logics are voting live — upload CSV to enable <strong>Pair Voting + 3D + 4D Pattern Analysis</strong>.
+          No CSV uploaded for this mode yet. 10 New Math + 5 RSA Logics are voting live — upload CSV to activate <strong>Pair + 3D + 4D</strong>.
         </div>
 
         <div class="toggles-row">
@@ -557,11 +492,17 @@
       </div>
     </div>
 
-    <!-- All-Logic Live Comparison Grid -->
+    <!-- All Logics Comparison & Switcher -->
     <div class="card">
       <div class="sec-head">
-        <span class="sec-title">All Logics Comparison (Click to View History)</span>
+        <span class="sec-title">All Logics Comparison (Tap to View History)</span>
         <span class="sec-tag" id="selected-logic-pill">MASTER</span>
+      </div>
+      <div class="tab-row" id="logic-group-tabs">
+        <button class="tab-pill active" data-tab="ALL">All (21)</button>
+        <button class="tab-pill" data-tab="ARITH">New 10 Math + Top-7</button>
+        <button class="tab-pill" data-tab="CSV">CSV (Pair/3D/4D)</button>
+        <button class="tab-pill" data-tab="RSA">RSA 5 Logics</button>
       </div>
       <div class="comp-grid" id="comp-grid"></div>
     </div>
@@ -572,7 +513,7 @@
         <span class="sec-title" id="stats-title">MASTER • Performance & Streaks</span>
         <div style="display:flex; gap:5px;">
           <button class="btn btn-soft" id="reset-logic-btn" style="padding:3px 8px; font-size:9.5px;">Reset Logic</button>
-          <button class="btn btn-gray" id="reset-all-btn" style="padding:3px 8px; font-size:9.5px;">Reset Mode</button>
+          <button class="btn btn-danger" id="delete-mode-history-btn" style="padding:3px 8px; font-size:9.5px;">Clear Mode</button>
         </div>
       </div>
       <div class="stats-grid">
@@ -616,23 +557,17 @@
 </div>
 
 <script>
-  const LOGIC_LABELS = {
-    MASTER: 'MASTER VOTE',
-    PAIR: '2D Pair CSV',
-    PAT3D: '3-Digit CSV',
-    PAT4D: '4-Digit CSV',
-    DUAL: '3D+4D Signal',
-    PRO: 'PRO REX',
-    S1: 'S1 Momentum',
-    S2: 'S2 Reversal',
-    S3: 'S3 Matrix',
-    AI: 'AI Hash'
+  const DISPLAY_GROUPS = {
+    ALL: ['MASTER', 'COMBO7', 'AR_01', 'AR_02', 'AR_03', 'AR_04', 'AR_05', 'AR_06', 'AR_07', 'AR_08', 'AR_09', 'AR_10', 'PAIR', 'PAT3D', 'PAT4D', 'DUAL', 'PRO', 'S1', 'S2', 'S3', 'AI'],
+    ARITH: ['COMBO7', 'AR_01', 'AR_02', 'AR_03', 'AR_04', 'AR_05', 'AR_06', 'AR_07', 'AR_08', 'AR_09', 'AR_10'],
+    CSV: ['PAIR', 'PAT3D', 'PAT4D', 'DUAL'],
+    RSA: ['PRO', 'S1', 'S2', 'S3', 'AI']
   };
-  const DISPLAY_ORDER = ['MASTER', 'PAIR', 'PAT3D', 'PAT4D', 'DUAL', 'PRO', 'S1', 'S2', 'S3', 'AI'];
 
   let fullState = null;
   let activeMode = '30S';
   let activeLogic = 'MASTER';
+  let activeTab = 'ALL';
   let serverOffsetMs = 0;
   let lastRenderedPeriod = '';
 
@@ -652,7 +587,6 @@
     const syncedNow = Date.now() + serverOffsetMs;
     const d = new Date(syncedNow);
     const totalMs = (d.getUTCHours() * 3600000) + (d.getUTCMinutes() * 60000) + (d.getUTCSeconds() * 1000) + d.getUTCMilliseconds();
-
     const rem30 = Math.max(1, Math.ceil((30000 - (totalMs % 30000)) / 1000));
     const rem60 = Math.max(1, Math.ceil((60000 - (totalMs % 60000)) / 1000));
 
@@ -683,14 +617,12 @@
     lastRenderedPeriod = `${activeMode}:${modeData.currentPeriod}`;
     document.getElementById('target-period').innerText = modeData.currentPeriod || 'Syncing...';
 
-    // Master Hero
     const bd = modeData.breakdown || {};
     const master = bd.MASTER || {};
-    const dual = bd.DUAL || {};
+    const combo7 = bd.COMBO7 || {};
 
-    document.getElementById('dual-signal-badge').innerText = modeData.csvMeta?.loaded
-      ? (dual.signal || 'CSV READY')
-      : 'ALGO MODE (NO CSV)';
+    document.getElementById('top7-badge').innerText =
+      `TOP-7: ${combo7.predBS || '--'} (${combo7.bigVotes ?? 0}B/${combo7.smallVotes ?? 0}S)`;
 
     const mBsEl = document.getElementById('master-bs');
     mBsEl.innerText = master.predBS || '--';
@@ -716,6 +648,32 @@
     document.getElementById('vote-small-label').innerText = `SMALL Votes: ${sVotes} (${100 - bPct}%)`;
     document.getElementById('vote-fill-big').style.width = `${bPct}%`;
 
+    // Group Summary
+    const gs = modeData.groupSummary || {};
+    const groupDefs = [
+      { k: 'ARITH', label: '10 New Math' },
+      { k: 'RSA', label: 'RSA 5 Logics' },
+      { k: 'CSV', label: 'CSV Pair/3D/4D' }
+    ];
+    document.getElementById('group-grid').innerHTML = groupDefs.map(g => {
+      const d = gs[g.k] || { big: 0, small: 0, verdict: '--' };
+      const col = d.verdict === 'BIG' ? '#D97706' : d.verdict === 'SMALL' ? '#2563EB' : '#64748B';
+      return `
+        <div class="group-pill">
+          <span>${g.label}</span>
+          <strong style="color:${col};">${d.verdict}</strong>
+          <small>${d.big}B / ${d.small}S</small>
+        </div>
+      `;
+    }).join('');
+
+    // Live Vars Strip
+    const v = modeData.vars;
+    if (v) {
+      document.getElementById('vars-strip').innerHTML =
+        `N1:<strong>${v.N1}</strong> N2:<strong>${v.N2}</strong> N3:<strong>${v.N3}</strong> N4:<strong>${v.N4}</strong> | P1:<strong>${v.P1}</strong> P2:<strong>${v.P2}</strong> P_last2:<strong>${v.P_last2}</strong> P_sum:<strong>${v.P_sum}</strong> P_root:<strong>${v.P_root}</strong>`;
+    }
+
     // Last 10 API Results
     const l10 = modeData.latest10 || [];
     const l10Big = l10.filter(x => x.size === 'BIG').length;
@@ -736,32 +694,33 @@
         <strong>Pairs:</strong> ${cm.pairTransitions.toLocaleString()} •
         <strong>3D:</strong> ${cm.transitions3D.toLocaleString()} •
         <strong>4D:</strong> ${cm.transitions4D.toLocaleString()}
-        (${cm.strictModeUsed ? 'Strict Consecutive' : 'Row Consecutive'})
+        (${cm.strictModeUsed ? 'Strict' : 'Row-Consec'})
       `;
     } else {
       metaBox.innerHTML = `
-        No CSV uploaded for <strong>${activeMode}</strong>. RSA 5 Logics are voting live — upload CSV to activate <strong>Pair Voting + 3D + 4D Patterns</strong>.
+        No CSV uploaded for <strong>${activeMode}</strong>. 10 New Math + 5 RSA Logics are voting live — upload CSV to activate <strong>Pair + 3D + 4D</strong>.
       `;
     }
-
     document.getElementById('toggle-pair-live').checked = Boolean(modeData.settings?.pairUseLiveHistory);
     document.getElementById('toggle-dual-rev').checked = Boolean(modeData.settings?.dualReverseOrder);
 
-    // All-Logic Comparison Cards
-    document.getElementById('selected-logic-pill').innerText = LOGIC_LABELS[activeLogic] || activeLogic;
+    // Comparison Cards
+    const activeInfo = bd[activeLogic];
+    document.getElementById('selected-logic-pill').innerText = activeInfo ? activeInfo.name : activeLogic;
+
+    const keysToShow = DISPLAY_GROUPS[activeTab] || DISPLAY_GROUPS.ALL;
     const compGrid = document.getElementById('comp-grid');
-    compGrid.innerHTML = DISPLAY_ORDER.map(key => {
-      const item = bd[key] || { predBS: '--', detail: '' };
+    compGrid.innerHTML = keysToShow.map(key => {
+      const item = bd[key] || { name: key, predBS: '--', detail: '' };
       const st = modeData.logicStats?.[key] || { win: 0, loss: 0, accuracy: 0, maxWin: 0, maxLoss: 0 };
       let badgeCls = 'b-muted';
       if (item.predBS === 'BIG') badgeCls = 'b-big';
       else if (item.predBS === 'SMALL') badgeCls = 'b-small';
-
       const numTxt = item.predNum !== null && item.predNum !== undefined ? ` (${item.predNum})` : '';
       return `
         <div class="logic-card ${key === activeLogic ? 'selected' : ''}" data-logic-key="${key}">
           <div class="lc-top">
-            <span class="lc-name">${LOGIC_LABELS[key] || key}</span>
+            <span class="lc-name">${item.name || key}</span>
             <span class="lc-pred ${badgeCls}">${item.predBS}${numTxt}</span>
           </div>
           <div class="lc-detail">${item.detail || '--'}</div>
@@ -786,13 +745,13 @@
     const selStats = modeData.logicStats?.[activeLogic] || {
       win: 0, loss: 0, accuracy: 0, maxWin: 0, maxLoss: 0, curWinStreak: 0, curLossStreak: 0, exactHit: 0
     };
-    document.getElementById('stats-title').innerText = `${LOGIC_LABELS[activeLogic] || activeLogic} • Performance`;
+    const selName = activeInfo ? activeInfo.name : activeLogic;
+    document.getElementById('stats-title').innerText = `${selName} • Stats`;
     document.getElementById('st-win').innerText = selStats.win;
     document.getElementById('st-loss').innerText = selStats.loss;
     document.getElementById('st-acc').innerText = `${selStats.accuracy}%`;
     document.getElementById('st-maxw').innerText = selStats.maxWin;
     document.getElementById('st-maxl').innerText = selStats.maxLoss;
-
     const streakTxt = selStats.curWinStreak > 0
       ? `${selStats.curWinStreak}W`
       : (selStats.curLossStreak > 0 ? `${selStats.curLossStreak}L` : '0');
@@ -800,9 +759,8 @@
 
     // Unlimited Saved History for Selected Logic
     const rows = modeData.histories?.[activeLogic] || [];
-    document.getElementById('history-title').innerText = `${LOGIC_LABELS[activeLogic] || activeLogic} • Saved History`;
+    document.getElementById('history-title').innerText = `${selName} • History`;
     document.getElementById('history-count').innerText = `${rows.length} Records`;
-
     const tbody = document.getElementById('history-tbody');
     if (rows.length === 0) {
       tbody.innerHTML = '<tr><td colspan="4" style="color:var(--muted); padding:16px;">No predictions logged yet.</td></tr>';
@@ -813,7 +771,6 @@
         const topDisp = Array.isArray(r.topNumbers) && r.topNumbers.length > 0
           ? ` (${r.topNumbers.slice(0, 2).join('/')})`
           : (r.predNum !== null && r.predNum !== undefined ? ` (${r.predNum})` : '');
-
         const actualHtml = r.actualNum === null || r.actualNum === undefined
           ? '<span style="color:var(--muted);">Waiting...</span>'
           : `<span class="num-pill ${getBallClass(r.actualNum)}">${r.actualNum}</span> <span style="font-size:10px; color:var(--muted);">${r.actualBS}</span>`;
@@ -822,7 +779,6 @@
         if (r.status === 'WIN') stHtml = '<span class="badge b-win">WIN</span>';
         else if (r.status === 'LOSS') stHtml = '<span class="badge b-loss">LOSS</span>';
         else if (r.status === 'SKIP') stHtml = '<span class="badge b-muted">SKIP</span>';
-
         if (r.exactHit) stHtml += '<span class="badge b-hit">HIT</span>';
 
         return `
@@ -839,21 +795,19 @@
     if (modeData.lastApiSyncAt) {
       const t = new Date(modeData.lastApiSyncAt).toLocaleTimeString();
       document.getElementById('sync-footer').innerText =
-        `24/7 Background Active • ${activeMode} Last API Sync: ${t} • Unlimited History Logging`;
+        `24/7 Background Active • ${activeMode} Last API Sync: ${t} • RSA + CSV + 10 New Math`;
     }
   }
 
   function applyServerPayload(data) {
     if (!data || !data.ok) return;
     fullState = data;
-    if (data.serverNowMs) {
-      serverOffsetMs = data.serverNowMs - Date.now();
-    }
+    if (data.serverNowMs) serverOffsetMs = data.serverNowMs - Date.now();
     updateClocks();
     renderUI();
   }
 
-  // Mode Switch Listeners
+  // Mode Switch
   document.querySelectorAll('.mode-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
@@ -864,33 +818,54 @@
     });
   });
 
-  // CSV Upload Handler
+  // Group Filter Tabs
+  document.querySelectorAll('.tab-pill').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab-pill').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      activeTab = tab.dataset.tab;
+      renderUI();
+    });
+  });
+
+  // DELETE ALL PREDICTION HISTORY FROM SERVER (30S + 1M)
+  document.getElementById('delete-server-history-btn').addEventListener('click', async () => {
+    if (!confirm('Kya aap server se 30s aur 1Min dono ki SAARI prediction history aur stats permanently delete karna chahte hain?')) {
+      return;
+    }
+    const btn = document.getElementById('delete-server-history-btn');
+    btn.innerText = 'Deleting...';
+    btn.disabled = true;
+    try {
+      const res = await fetch('/api/delete-all-history', { method: 'POST' });
+      if (res.ok) applyServerPayload(await res.json());
+    } finally {
+      btn.innerText = 'Delete All History';
+      btn.disabled = false;
+    }
+  });
+
+  // CSV Upload
   const csvInput = document.getElementById('csv-file-input');
   document.getElementById('upload-csv-btn').addEventListener('click', () => csvInput.click());
-
   csvInput.addEventListener('change', async (e) => {
     const file = e.target.files[0];
     if (!file) return;
     const btn = document.getElementById('upload-csv-btn');
     btn.innerText = 'Analyzing CSV...';
     btn.disabled = true;
-
     try {
       const text = await file.text();
       const targetChoice = document.getElementById('csv-target-mode').value;
       const modeToSend = targetChoice === 'BOTH' ? 'BOTH' : activeMode;
-
       const res = await fetch('/api/upload-csv', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ mode: modeToSend, fileName: file.name, csvText: text })
       });
       const data = await res.json();
-      if (!res.ok || !data.ok) {
-        alert('CSV Error: ' + (data.error || 'Invalid CSV format'));
-      } else {
-        applyServerPayload(data);
-      }
+      if (!res.ok || !data.ok) alert('CSV Error: ' + (data.error || 'Invalid CSV'));
+      else applyServerPayload(data);
     } catch (err) {
       alert('Upload failed: ' + err.message);
     } finally {
@@ -909,7 +884,6 @@
     if (res.ok) applyServerPayload(await res.json());
   });
 
-  // Settings Toggles
   document.getElementById('toggle-pair-live').addEventListener('change', async (e) => {
     const res = await fetch('/api/settings', {
       method: 'POST',
@@ -928,7 +902,6 @@
     if (res.ok) applyServerPayload(await res.json());
   });
 
-  // Reset Buttons
   document.getElementById('reset-logic-btn').addEventListener('click', async () => {
     const res = await fetch('/api/reset', {
       method: 'POST',
@@ -938,7 +911,8 @@
     if (res.ok) applyServerPayload(await res.json());
   });
 
-  document.getElementById('reset-all-btn').addEventListener('click', async () => {
+  document.getElementById('delete-mode-history-btn').addEventListener('click', async () => {
+    if (!confirm(`Clear all ${activeMode} history & stats from server?`)) return;
     const res = await fetch('/api/reset', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -947,7 +921,6 @@
     if (res.ok) applyServerPayload(await res.json());
   });
 
-  // SSE Stream + Fallback
   async function fetchState() {
     try {
       const res = await fetch(`/api/state?ts=${Date.now()}`);
@@ -957,14 +930,8 @@
 
   function connectSSE() {
     const es = new EventSource('/api/stream');
-    es.onopen = () => {
-      document.getElementById('conn-status').innerText = '24/7 LIVE';
-    };
-    es.onmessage = (ev) => {
-      try {
-        applyServerPayload(JSON.parse(ev.data));
-      } catch (e) {}
-    };
+    es.onopen = () => { document.getElementById('conn-status').innerText = '24/7 LIVE'; };
+    es.onmessage = (ev) => { try { applyServerPayload(JSON.parse(ev.data)); } catch (e) {} };
     es.onerror = () => {
       document.getElementById('conn-status').innerText = 'SYNCING';
       es.close();

@@ -1,7 +1,7 @@
 {
   "name": "master-wingo-24x7-predictor",
-  "version": "2.0.0",
-  "description": "24/7 Master WinGo 30s & 1m Multi-Logic Voting Predictor (RSA 5 Logics + CSV Pair Voting + Dual 3D/4D Pattern Engine) for Render",
+  "version": "3.1.0",
+  "description": "24/7 Master WinGo 30s & 1m Predictor (RSA 5 + Pair CSV + 3D/4D Dual CSV + 10 New Arithmetic Logics + Top-7 Combo Voting) for Render",
   "main": "server.js",
   "license": "MIT",
   "scripts": {

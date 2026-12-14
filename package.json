@@ -1,0 +1,12 @@
+{
+  "name": "wingo-30s-345-predictor",
+  "version": "1.0.0",
+  "description": "24/7 Background WinGo 30S 3-Step, 4-Step & 5-Step Predictor for Render",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}

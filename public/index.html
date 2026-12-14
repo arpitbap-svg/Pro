@@ -115,28 +115,52 @@
   </div>
 </div>
 
-<!-- Lifetime Scoreboard & Streak (Based on ALL-TIME Background History) -->
+<!-- Lifetime Scoreboard & Streak (Big/Small + Color All-Time Streaks) -->
 <div class="card">
   <div class="card-title">
-    <span id="scoreboardTitle">3-Digit Lifetime Scoreboard & All-Time Streak</span>
-    <span class="badge" id="maxStreakBadge">Best W: 0 | Max L: 0</span>
+    <span id="scoreboardTitle">3-Digit Lifetime Scoreboard & All-Time Streaks</span>
+    <span class="badge" id="accBadge">B/S Acc: 0% | Col Acc: 0%</span>
   </div>
+
+  <!-- Row 1: Big / Small Stats & Max Win/Loss Streak -->
+  <div style="font-size:0.68rem; color:var(--big); font-weight:700; margin-bottom:5px; text-transform:uppercase;">Big / Small All-Time Stats & Streak</div>
+  <div class="grid-4" style="margin-bottom:10px;">
+    <div class="stat-box">
+      <div class="stat-label">B/S Win / Loss</div>
+      <div class="stat-val" style="font-size:1.0rem;"><span class="c-green" id="totalWins">0</span> / <span class="c-red" id="totalLoss">0</span></div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Live B/S Streak</div>
+      <div class="stat-val c-gold" id="liveStreak">0</div>
+    </div>
+    <div class="stat-box" style="border-color: rgba(16,185,129,0.45);">
+      <div class="stat-label">Max B/S Win Stk</div>
+      <div class="stat-val c-green" id="maxBsWinStreak">0</div>
+    </div>
+    <div class="stat-box" style="border-color: rgba(239,68,68,0.45);">
+      <div class="stat-label">Max B/S Loss Stk</div>
+      <div class="stat-val c-red" id="maxBsLossStreak">0</div>
+    </div>
+  </div>
+
+  <!-- Row 2: Color (Green / Red) Stats & Max Win/Loss Streak -->
+  <div style="font-size:0.68rem; color:var(--green); font-weight:700; margin-bottom:5px; text-transform:uppercase;">Color (Green / Red) All-Time Stats & Streak</div>
   <div class="grid-4">
     <div class="stat-box">
-      <div class="stat-label">All-Time Wins</div>
-      <div class="stat-val c-green" id="totalWins">0</div>
+      <div class="stat-label">Col Win / Loss</div>
+      <div class="stat-val" style="font-size:1.0rem;"><span class="c-green" id="colorWins">0</span> / <span class="c-red" id="colorLoss">0</span></div>
     </div>
     <div class="stat-box">
-      <div class="stat-label">All-Time Loss</div>
-      <div class="stat-val c-red" id="totalLoss">0</div>
+      <div class="stat-label">Live Col Streak</div>
+      <div class="stat-val c-gold" id="liveColorStreak">0</div>
     </div>
-    <div class="stat-box">
-      <div class="stat-label">Accuracy</div>
-      <div class="stat-val c-accent" id="accPct">0%</div>
+    <div class="stat-box" style="border-color: rgba(16,185,129,0.45);">
+      <div class="stat-label">Max Col Win Stk</div>
+      <div class="stat-val c-green" id="maxColWinStreak">0</div>
     </div>
-    <div class="stat-box" style="border-color: var(--gold);">
-      <div class="stat-label">Live Streak</div>
-      <div class="stat-val c-gold" id="liveStreak">0</div>
+    <div class="stat-box" style="border-color: rgba(239,68,68,0.45);">
+      <div class="stat-label">Max Col Loss Stk</div>
+      <div class="stat-val c-red" id="maxColLossStreak">0</div>
     </div>
   </div>
 </div>
@@ -253,27 +277,48 @@ function renderUI() {
   const mode = latestState.modes[selectedStep];
   const stepNum = parseInt(selectedStep, 10);
 
-  document.getElementById('scoreboardTitle').innerText = `${selectedStep}-Digit Lifetime Scoreboard & All-Time Streak`;
+  document.getElementById('scoreboardTitle').innerText = `${selectedStep}-Digit Lifetime Scoreboard & All-Time Streaks`;
   document.getElementById('activeEngineLabel').innerText = `${selectedStep}-DIGIT`;
-  document.getElementById('totalWins').innerText = mode.totalWins;
-  document.getElementById('totalLoss').innerText = mode.totalLoss;
+  document.getElementById('totalWins').innerText = mode.totalWins || 0;
+  document.getElementById('totalLoss').innerText = mode.totalLoss || 0;
+  document.getElementById('colorWins').innerText = mode.colorWins || 0;
+  document.getElementById('colorLoss').innerText = mode.colorLoss || 0;
 
-  const totalSettled = mode.totalWins + mode.totalLoss;
-  const acc = totalSettled > 0 ? Math.round((mode.totalWins / totalSettled) * 100) : 0;
-  document.getElementById('accPct').innerText = `${acc}%`;
+  const totalSettled = (mode.totalWins || 0) + (mode.totalLoss || 0);
+  const acc = totalSettled > 0 ? Math.round(((mode.totalWins || 0) / totalSettled) * 100) : 0;
+  const colSettled = (mode.colorWins || 0) + (mode.colorLoss || 0);
+  const colAcc = colSettled > 0 ? Math.round(((mode.colorWins || 0) / colSettled) * 100) : 0;
+  document.getElementById('accBadge').innerText = `B/S: ${acc}% | Col: ${colAcc}%`;
 
   const streakEl = document.getElementById('liveStreak');
-  if (mode.currentStreak > 0) {
-    streakEl.innerText = `+${mode.currentStreak} W`;
+  const bsStk = mode.currentStreak || 0;
+  if (bsStk > 0) {
+    streakEl.innerText = `+${bsStk} W`;
     streakEl.className = 'stat-val c-green';
-  } else if (mode.currentStreak < 0) {
-    streakEl.innerText = `${mode.currentStreak} L`;
+  } else if (bsStk < 0) {
+    streakEl.innerText = `${bsStk} L`;
     streakEl.className = 'stat-val c-red';
   } else {
     streakEl.innerText = '0';
     streakEl.className = 'stat-val c-gold';
   }
-  document.getElementById('maxStreakBadge').innerText = `Best W: ${mode.maxWinStreak} | Max L: ${mode.maxLossStreak}`;
+  document.getElementById('maxBsWinStreak').innerText = mode.maxWinStreak || 0;
+  document.getElementById('maxBsLossStreak').innerText = mode.maxLossStreak || 0;
+
+  const colStreakEl = document.getElementById('liveColorStreak');
+  const cStk = mode.colorCurrentStreak || 0;
+  if (cStk > 0) {
+    colStreakEl.innerText = `+${cStk} W`;
+    colStreakEl.className = 'stat-val c-green';
+  } else if (cStk < 0) {
+    colStreakEl.innerText = `${cStk} L`;
+    colStreakEl.className = 'stat-val c-red';
+  } else {
+    colStreakEl.innerText = '0';
+    colStreakEl.className = 'stat-val c-gold';
+  }
+  document.getElementById('maxColWinStreak').innerText = mode.maxColorWinStreak || 0;
+  document.getElementById('maxColLossStreak').innerText = mode.maxColorLossStreak || 0;
 
   // Prediction Banner
   const pred = mode.currentPrediction;
@@ -308,17 +353,15 @@ function renderUI() {
     document.getElementById('redBar').style.width = `${redPct}%`;
   }
 
-  // Render Live 5-Draw Trigger Window (chronological left -> right)
-  const wChrono = (latestState.liveWindow || []).slice(0, 5).reverse();
+  // Render Live 5-Draw Trigger Window in direct API order: 1st (Latest), 2nd, 3rd, 4th, 5th
+  const wDirect = (latestState.liveWindow || []).slice(0, 5);
   const grid = document.getElementById('liveWindowGrid');
-  if (wChrono.length === 5) {
-    // Active window uses last `stepNum` items of wChrono
-    const activeStartIdx = 5 - stepNum;
-    grid.innerHTML = wChrono.map((item, idx) => {
-      const isUsed = idx >= activeStartIdx;
-      const posInPattern = idx - activeStartIdx + 1;
-      const label = isUsed ? (posInPattern <= 2 ? `P${posInPattern} (Seq)` : `P${posInPattern} (Col)`) : 'Unused';
-      const borderStyle = isUsed ? (posInPattern <= 2 ? 'border-color: var(--accent);' : 'border-color: var(--gold);') : 'opacity: 0.45;';
+  if (wDirect.length === 5) {
+    grid.innerHTML = wDirect.map((item, idx) => {
+      const pos = idx + 1;
+      const isUsed = idx < stepNum;
+      const label = isUsed ? (pos <= 2 ? `${pos}st/nd (Num)` : `${pos}th (Color)`) : `${pos}th (Skip)`;
+      const borderStyle = isUsed ? (pos <= 2 ? 'border-color: var(--accent);' : 'border-color: var(--gold);') : 'opacity: 0.4;';
       return `
         <div class="stat-box" style="${borderStyle}">
           <div class="stat-label">${label}</div>

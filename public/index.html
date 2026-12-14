@@ -1,1 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WinGo 30S 24/7 Cloud Predictor (3 / 4 / 5 Digit)</title>
+<style>
+  :root {
+    --bg: #080c14;
+    --card: #111827;
+    --border: #1f2937;
+    --text: #f3f4f6;
+    --muted: #9ca3af;
+    --green: #10b981;
+    --green-bg: rgba(16, 185, 129, 0.16);
+    --red: #ef4444;
+    --red-bg: rgba(239, 68, 68, 0.16);
+    --big: #f59e0b;
+    --small: #3b82f6;
+    --accent: #38bdf8;
+    --gold: #fbbf24;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding: 12px; max-width: 820px; margin: 0 auto; line-height: 1.4; }
+  header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
+  h1 { font-size: 1.05rem; font-weight: 800; color: #fff; }
+  .badge { font-size: 0.7rem; padding: 3px 9px; border-radius: 99px; background: #1e293b; border: 1px solid #334155; color: var(--accent); font-weight: 600; }
+  .pulse { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: var(--green); box-shadow: 0 0 8px var(--green); }
 
+  /* 3 / 4 / 5 Mode Switcher Tabs */
+  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .tab-btn {
+    background: var(--card); border: 1px solid var(--border); color: var(--muted);
+    padding: 10px 6px; border-radius: 10px; cursor: pointer; text-align: center; transition: 0.15s;
+  }
+  .tab-btn.active {
+    background: linear-gradient(135deg, #0f172a, #1e1b4b);
+    border-color: var(--accent); color: #fff; box-shadow: 0 0 12px rgba(56, 189, 248, 0.2);
+  }
+  .tab-title { font-size: 0.92rem; font-weight: 800; }
+  .tab-sub { font-size: 0.68rem; margin-top: 2px; opacity: 0.85; }
+
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 13px; margin-bottom: 12px; }
+  .card-title { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
+
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+  .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .stat-box { background: #0b101b; border: 1px solid var(--border); border-radius: 8px; padding: 8px 4px; text-align: center; }
+  .stat-label { font-size: 0.62rem; color: var(--muted); text-transform: uppercase; }
+  .stat-val { font-size: 1.15rem; font-weight: 800; margin-top: 2px; }
+
+  .c-green { color: var(--green); }
+  .c-red { color: var(--red); }
+  .c-big { color: var(--big); }
+  .c-small { color: var(--small); }
+  .c-accent { color: var(--accent); }
+  .c-gold { color: var(--gold); }
+
+  .pred-banner { background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%); border: 1px solid #3730a3; border-radius: 12px; padding: 15px; text-align: center; margin-bottom: 12px; }
+  .pred-main { font-size: 1.9rem; font-weight: 900; letter-spacing: 0.04em; margin: 6px 0; }
+  .bar-wrap { height: 9px; background: #080c14; border-radius: 99px; overflow: hidden; display: flex; margin: 6px 0 8px; border: 1px solid var(--border); }
+  .bar-big { background: var(--big); height: 100%; transition: width 0.25s; }
+  .bar-small { background: var(--small); height: 100%; transition: width 0.25s; }
+  .bar-green { background: var(--green); height: 100%; transition: width 0.25s; }
+  .bar-red { background: var(--red); height: 100%; transition: width 0.25s; }
+
+  .pill { display: inline-block; padding: 2px 6px; border-radius: 5px; font-weight: 700; font-size: 0.7rem; }
+  .pill-green { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }
+  .pill-red { background: var(--red-bg); color: var(--red); border: 1px solid rgba(239,68,68,0.35); }
+  .pill-big { background: rgba(245,158,11,0.16); color: var(--big); border: 1px solid rgba(245,158,11,0.35); }
+  .pill-small { background: rgba(59,130,246,0.16); color: var(--small); border: 1px solid rgba(59,130,246,0.35); }
+  .pill-pending { background: rgba(156,163,175,0.15); color: #d1d5db; border: 1px solid rgba(156,163,175,0.3); }
+
+  .control-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  select, input[type="number"] { background: #080c14; border: 1px solid #374151; color: #fff; padding: 7px 10px; border-radius: 8px; font-size: 0.8rem; flex: 1; }
+  button.action { background: var(--accent); color: #05101a; border: none; padding: 8px 12px; border-radius: 8px; font-weight: 700; font-size: 0.8rem; cursor: pointer; }
+  button.secondary { background: #1f2937; color: #e5e7eb; border: 1px solid #374151; padding: 8px 12px; border-radius: 8px; font-weight: 600; font-size: 0.8rem; cursor: pointer; }
+  button.danger { background: rgba(239,68,68,0.2); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); padding: 4px 10px; border-radius: 6px; font-weight: 700; font-size: 0.72rem; cursor: pointer; }
+
+  .table-scroll { max-height: 360px; overflow-y: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.76rem; }
+  th, td { padding: 7px 4px; text-align: left; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 600; font-size: 0.69rem; position: sticky; top: 0; background: var(--card); }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>WinGo 30S 24/7 Cloud Predictor</h1>
+    <div style="font-size:0.72rem; color:var(--muted); margin-top:2px;">
+      <span class="pulse"></span>
+      <span id="serverStatusText">Connecting to 24/7 Server...</span>
+    </div>
+  </div>
+  <div style="text-align:right;">
+    <div class="badge" id="csvBadge">CSV: --</div>
+    <div style="font-size:0.68rem; color:var(--gold); margin-top:3px;">Draw in: <strong id="timerText">--s</strong></div>
+  </div>
+</header>
+
+<!-- 3 / 4 / 5 Digit Switcher Tabs -->
+<div class="tabs">
+  <div class="tab-btn active" id="tab-3" onclick="switchStep('3')">
+    <div class="tab-title">3-DIGIT MODE</div>
+    <div class="tab-sub" id="tabSub-3">W: 0 | L: 0 | Stk: 0</div>
+  </div>
+  <div class="tab-btn" id="tab-4" onclick="switchStep('4')">
+    <div class="tab-title">4-DIGIT MODE</div>
+    <div class="tab-sub" id="tabSub-4">W: 0 | L: 0 | Stk: 0</div>
+  </div>
+  <div class="tab-btn" id="tab-5" onclick="switchStep('5')">
+    <div class="tab-title">5-DIGIT MODE</div>
+    <div class="tab-sub" id="tabSub-5">W: 0 | L: 0 | Stk: 0</div>
+  </div>
+</div>
+
+<!-- Lifetime Scoreboard & Streak (Based on ALL-TIME Background History) -->
+<div class="card">
+  <div class="card-title">
+    <span id="scoreboardTitle">3-Digit Lifetime Scoreboard & All-Time Streak</span>
+    <span class="badge" id="maxStreakBadge">Best W: 0 | Max L: 0</span>
+  </div>
+  <div class="grid-4">
+    <div class="stat-box">
+      <div class="stat-label">All-Time Wins</div>
+      <div class="stat-val c-green" id="totalWins">0</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">All-Time Loss</div>
+      <div class="stat-val c-red" id="totalLoss">0</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Accuracy</div>
+      <div class="stat-val c-accent" id="accPct">0%</div>
+    </div>
+    <div class="stat-box" style="border-color: var(--gold);">
+      <div class="stat-label">Live Streak</div>
+      <div class="stat-val c-gold" id="liveStreak">0</div>
+    </div>
+  </div>
+</div>
+
+<!-- Next Period Prediction Banner -->
+<div class="pred-banner">
+  <div style="font-size:0.78rem; color:#c7d2fe;">
+    ACTIVE ENGINE: <strong id="activeEngineLabel" style="color:#fff;">3-DIGIT</strong> &nbsp;|&nbsp;
+    NEXT PERIOD: <strong id="nextPeriodText" class="c-gold">--</strong>
+  </div>
+  <div class="pred-main" id="predMainText">LOADING...</div>
+  <div id="predSubText" style="font-size:0.76rem; color:#a5b4fc;">Background engine running 24/7 on server</div>
+
+  <div style="margin-top:12px;">
+    <div style="display:flex; justify-content:space-between; font-size:0.73rem; font-weight:700;">
+      <span class="c-big" id="bigVoteText">BIG: 0 (0%)</span>
+      <span class="c-small" id="smallVoteText">SMALL: 0 (0%)</span>
+    </div>
+    <div class="bar-wrap">
+      <div class="bar-big" id="bigBar" style="width:50%"></div>
+      <div class="bar-small" id="smallBar" style="width:50%"></div>
+    </div>
+    <div style="display:flex; justify-content:space-between; font-size:0.73rem; font-weight:700;">
+      <span class="c-green" id="greenVoteText">GREEN: 0 (0%)</span>
+      <span class="c-red" id="redVoteText">RED: 0 (0%)</span>
+    </div>
+    <div class="bar-wrap" style="margin-bottom:0;">
+      <div class="bar-green" id="greenBar" style="width:50%"></div>
+      <div class="bar-red" id="redBar" style="width:50%"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Live 5-Draw Trigger Window -->
+<div class="card">
+  <div class="card-title">
+    <span>Latest 5 API Results (Active Digits Highlighted)</span>
+    <span class="badge" id="validVotesBadge">Valid CSV Votes: 0</span>
+  </div>
+  <div class="grid-5" id="liveWindowGrid">
+    <div class="stat-box"><div class="stat-label">1st</div><div class="stat-val">--</div></div>
+    <div class="stat-box"><div class="stat-label">2nd</div><div class="stat-val">--</div></div>
+    <div class="stat-box"><div class="stat-label">3rd</div><div class="stat-val">--</div></div>
+    <div class="stat-box"><div class="stat-label">4th</div><div class="stat-val">--</div></div>
+    <div class="stat-box"><div class="stat-label">5th</div><div class="stat-val">--</div></div>
+  </div>
+</div>
+
+<!-- Last 100 Background History Table (Auto-pruned > 100) -->
+<div class="card">
+  <div class="card-title">
+    <span id="historyTableTitle">3-Digit Last 100 Predictions (0 / 100)</span>
+    <button class="danger" onclick="resetCurrentMode()">Reset This Mode</button>
+  </div>
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Period</th>
+          <th>Prediction</th>
+          <th>Actual</th>
+          <th>Size W/L</th>
+          <th>Color W/L</th>
+        </tr>
+      </thead>
+      <tbody id="historyTableBody">
+        <tr><td colspan="6" style="text-align:center; color:var(--muted);">Waiting for background predictions...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Controls -->
+<div class="card">
+  <div class="card-title">
+    <span>Server Logic & Testing Controls</span>
+  </div>
+  <div class="control-row">
+    <select id="matchModeSelect" onchange="updateMatchMode()">
+      <option value="number">1st & 2nd Rule: Exact Number</option>
+      <option value="size">1st & 2nd Rule: Big / Small</option>
+      <option value="color">1st & 2nd Rule: Color Only</option>
+    </select>
+    <button class="secondary" onclick="simulateDraw()">Simulate Next 30S Draw</button>
+  </div>
+</div>
+
+<script>
+let selectedStep = '3';
+let latestState = null;
+
+function switchStep(step) {
+  selectedStep = String(step);
+  ['3', '4', '5'].forEach(k => {
+    document.getElementById(`tab-${k}`).classList.toggle('active', k === selectedStep);
+  });
+  renderUI();
+}
+
+function renderUI() {
+  if (!latestState) return;
+  document.getElementById('csvBadge').innerText = `CSV: ${latestState.csvCount}`;
+  document.getElementById('serverStatusText').innerText = `${latestState.apiStatus} • Last Draw: #${(latestState.lastProcessedPeriod || '--').slice(-5)}`;
+  document.getElementById('matchModeSelect').value = latestState.matchMode || 'number';
+
+  // Update summary counters on all 3 tabs
+  ['3', '4', '5'].forEach(k => {
+    const m = latestState.modes[k];
+    const stk = m.currentStreak > 0 ? `+${m.currentStreak}` : `${m.currentStreak}`;
+    document.getElementById(`tabSub-${k}`).innerText = `W:${m.totalWins} | L:${m.totalLoss} | Stk:${stk}`;
+  });
+
+  const mode = latestState.modes[selectedStep];
+  const stepNum = parseInt(selectedStep, 10);
+
+  document.getElementById('scoreboardTitle').innerText = `${selectedStep}-Digit Lifetime Scoreboard & All-Time Streak`;
+  document.getElementById('activeEngineLabel').innerText = `${selectedStep}-DIGIT`;
+  document.getElementById('totalWins').innerText = mode.totalWins;
+  document.getElementById('totalLoss').innerText = mode.totalLoss;
+
+  const totalSettled = mode.totalWins + mode.totalLoss;
+  const acc = totalSettled > 0 ? Math.round((mode.totalWins / totalSettled) * 100) : 0;
+  document.getElementById('accPct').innerText = `${acc}%`;
+
+  const streakEl = document.getElementById('liveStreak');
+  if (mode.currentStreak > 0) {
+    streakEl.innerText = `+${mode.currentStreak} W`;
+    streakEl.className = 'stat-val c-green';
+  } else if (mode.currentStreak < 0) {
+    streakEl.innerText = `${mode.currentStreak} L`;
+    streakEl.className = 'stat-val c-red';
+  } else {
+    streakEl.innerText = '0';
+    streakEl.className = 'stat-val c-gold';
+  }
+  document.getElementById('maxStreakBadge').innerText = `Best W: ${mode.maxWinStreak} | Max L: ${mode.maxLossStreak}`;
+
+  // Prediction Banner
+  const pred = mode.currentPrediction;
+  if (!pred || !pred.nextPeriod) {
+    document.getElementById('nextPeriodText').innerText = '--';
+    document.getElementById('predMainText').innerText = 'WAITING FOR DRAWS...';
+  } else if (pred.validCount === 0) {
+    document.getElementById('nextPeriodText').innerText = pred.nextPeriod;
+    document.getElementById('predMainText').innerText = 'NO CSV MATCH';
+    document.getElementById('predSubText').innerText = `0 matching sequences found in ${selectedStep}-Digit mode`;
+    document.getElementById('validVotesBadge').innerText = 'Valid CSV Votes: 0';
+  } else {
+    document.getElementById('nextPeriodText').innerText = pred.nextPeriod;
+    document.getElementById('validVotesBadge').innerText = `Valid CSV Votes: ${pred.validCount}`;
+    document.getElementById('predMainText').innerHTML =
+      `<span class="${pred.predSize === 'BIG' ? 'c-big' : 'c-small'}">${pred.predSize}</span> &nbsp;|&nbsp; <span class="${pred.predColor === 'GREEN' ? 'c-green' : 'c-red'}">${pred.predColor}</span> (${pred.predNum})`;
+    document.getElementById('predSubText').innerText = `Voted from ${pred.validCount} CSV matches (${selectedStep}-Digit Filter)`;
+
+    const bigPct = Math.round((pred.bigVotes / pred.validCount) * 100);
+    const smallPct = 100 - bigPct;
+    const greenPct = Math.round((pred.greenVotes / pred.validCount) * 100);
+    const redPct = 100 - greenPct;
+
+    document.getElementById('bigVoteText').innerText = `BIG: ${pred.bigVotes} (${bigPct}%)`;
+    document.getElementById('smallVoteText').innerText = `SMALL: ${pred.smallVotes} (${smallPct}%)`;
+    document.getElementById('bigBar').style.width = `${bigPct}%`;
+    document.getElementById('smallBar').style.width = `${smallPct}%`;
+
+    document.getElementById('greenVoteText').innerText = `GREEN: ${pred.greenVotes} (${greenPct}%)`;
+    document.getElementById('redVoteText').innerText = `RED: ${pred.redVotes} (${redPct}%)`;
+    document.getElementById('greenBar').style.width = `${greenPct}%`;
+    document.getElementById('redBar').style.width = `${redPct}%`;
+  }
+
+  // Render Live 5-Draw Trigger Window (chronological left -> right)
+  const wChrono = (latestState.liveWindow || []).slice(0, 5).reverse();
+  const grid = document.getElementById('liveWindowGrid');
+  if (wChrono.length === 5) {
+    // Active window uses last `stepNum` items of wChrono
+    const activeStartIdx = 5 - stepNum;
+    grid.innerHTML = wChrono.map((item, idx) => {
+      const isUsed = idx >= activeStartIdx;
+      const posInPattern = idx - activeStartIdx + 1;
+      const label = isUsed ? (posInPattern <= 2 ? `P${posInPattern} (Seq)` : `P${posInPattern} (Col)`) : 'Unused';
+      const borderStyle = isUsed ? (posInPattern <= 2 ? 'border-color: var(--accent);' : 'border-color: var(--gold);') : 'opacity: 0.45;';
+      return `
+        <div class="stat-box" style="${borderStyle}">
+          <div class="stat-label">${label}</div>
+          <div class="stat-val ${item.color === 'GREEN' ? 'c-green' : 'c-red'}">${item.num}</div>
+          <div class="stat-label">${item.size[0]} • ${item.color[0]}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // Render Last 100 History Table
+  const hist = mode.history || [];
+  document.getElementById('historyTableTitle').innerText = `${selectedStep}-Digit Last 100 Predictions (${hist.length} / 100)`;
+  const tbody = document.getElementById('historyTableBody');
+  if (hist.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--muted);">No predictions recorded yet for this mode...</td></tr>';
+  } else {
+    tbody.innerHTML = hist.map((row, i) => {
+      const predHtml = `<span class="${row.predSize === 'BIG' ? 'c-big' : 'c-small'}"><strong>${row.predSize}</strong></span> / <span class="${row.predColor === 'GREEN' ? 'c-green' : 'c-red'}"><strong>${row.predColor[0]}</strong></span> (${row.predNum})`;
+      if (row.status === 'PENDING') {
+        return `
+          <tr style="background: rgba(56, 189, 248, 0.06);">
+            <td>${i + 1}</td>
+            <td><strong>${row.period.slice(-6)}</strong></td>
+            <td>${predHtml}</td>
+            <td><span class="pill pill-pending">LIVE...</span></td>
+            <td><span class="pill pill-pending">WAIT</span></td>
+            <td><span class="pill pill-pending">WAIT</span></td>
+          </tr>
+        `;
+      }
+      const actualHtml = `<strong>${row.actualNum}</strong> (${row.actualSize[0]}/${row.actualColor[0]})`;
+      const sizeBadge = row.sizeWin ? '<span class="pill pill-green">WIN</span>' : '<span class="pill pill-red">LOSS</span>';
+      const colorBadge = row.colorWin ? '<span class="pill pill-green">WIN</span>' : '<span class="pill pill-red">LOSS</span>';
+      return `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${row.period.slice(-6)}</td>
+          <td>${predHtml}</td>
+          <td>${actualHtml}</td>
+          <td>${sizeBadge}</td>
+          <td>${colorBadge}</td>
+        </tr>
+      `;
+    }).join('');
+  }
+}
+
+async function fetchState() {
+  try {
+    const res = await fetch('/api/state');
+    latestState = await res.json();
+    renderUI();
+  } catch (e) {
+    document.getElementById('serverStatusText').innerText = 'Reconnecting to server...';
+  }
+}
+
+async function updateMatchMode() {
+  const matchMode = document.getElementById('matchModeSelect').value;
+  await fetch('/api/config', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ matchMode })
+  });
+  fetchState();
+}
+
+async function simulateDraw() {
+  await fetch('/api/simulate', { method: 'POST' });
+  fetchState();
+}
+
+async function resetCurrentMode() {
+  await fetch('/api/reset', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ step: selectedStep })
+  });
+  fetchState();
+}
+
+setInterval(() => {
+  const sec = new Date().getSeconds();
+  const rem = 30 - (sec % 30);
+  document.getElementById('timerText').innerText = `${rem}s`;
+  fetchState();
+}, 1000);
+
+fetchState();
+</script>
+</body>
+</html>

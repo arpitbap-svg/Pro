@@ -41,9 +41,14 @@ function createEmptyModeState() {
     totalLoss: 0,
     colorWins: 0,
     colorLoss: 0,
+    // Big/Small Streaks
     currentStreak: 0, // Positive = Win streak, Negative = Loss streak
     maxWinStreak: 0,
     maxLossStreak: 0,
+    // Color Streaks
+    colorCurrentStreak: 0, // Positive = Color Win streak, Negative = Color Loss streak
+    maxColorWinStreak: 0,
+    maxColorLossStreak: 0,
     currentPrediction: null,
     // Capped at strictly last 100 records
     history: []
@@ -99,13 +104,21 @@ function computeVoting(stepCount, latestDraws, matchMode) {
     return { validCount: 0, predSize: null, predColor: null, predNum: null, bigVotes: 0, smallVotes: 0, greenVotes: 0, redVotes: 0, samples: [] };
   }
 
-  // Chronological window: w[0] = 1st, w[1] = 2nd, ..., w[stepCount-1] = latest
-  const w = latestDraws.slice(0, stepCount).reverse();
+  // Direct API order: w[0] = 1st (Latest), w[1] = 2nd (below 1st), w[2] = 3rd (below 2nd), w[3] = 4th, w[4] = 5th
+  const w = latestDraws.slice(0, stepCount);
   const validMatches = [];
 
+  // csvHistory is sorted oldest -> newest:
+  // For a window ending at (i + stepCount - 1), the next outcome is csvHistory[i + stepCount].
+  // Top-to-bottom table alignment:
+  //   1st (Latest, w[0])  <--> csvHistory[i + stepCount - 1]
+  //   2nd (Below 1st, w[1]) <--> csvHistory[i + stepCount - 2]
+  //   3rd (Below 2nd, w[2]) <--> csvHistory[i + stepCount - 3] (Color)
+  //   4th (Below 3rd, w[3]) <--> csvHistory[i + stepCount - 4] (Color)
+  //   5th (Below 4th, w[4]) <--> csvHistory[i + stepCount - 5] (Color)
   for (let i = 0; i <= csvHistory.length - (stepCount + 1); i++) {
-    const c1 = csvHistory[i];
-    const c2 = csvHistory[i + 1];
+    const c1 = csvHistory[i + stepCount - 1]; // 1st (latest in sequence)
+    const c2 = csvHistory[i + stepCount - 2]; // 2nd (just below 1st)
 
     // Step 1 & Step 2 comparison based on matchMode
     let step12Match = false;
@@ -119,15 +132,16 @@ function computeVoting(stepCount, latestDraws, matchMode) {
 
     if (!step12Match) continue;
 
-    // Color filter for remaining positions (index 2 up to stepCount - 1)
+    // Color filter for remaining positions below 1st & 2nd (k = 2 up to stepCount - 1)
     let colorsMatch = true;
     const matchedColors = [];
     for (let k = 2; k < stepCount; k++) {
-      if (csvHistory[i + k].color !== w[k].color) {
+      const csvRow = csvHistory[i + stepCount - 1 - k];
+      if (csvRow.color !== w[k].color) {
         colorsMatch = false;
         break;
       }
-      matchedColors.push({ num: csvHistory[i + k].num, color: csvHistory[i + k].color });
+      matchedColors.push({ num: csvRow.num, color: csvRow.color });
     }
 
     if (colorsMatch) {
@@ -228,8 +242,16 @@ function processDraws(drawsList) {
 
           if (entry.colorWin) {
             modeObj.colorWins += 1;
+            modeObj.colorCurrentStreak = (modeObj.colorCurrentStreak || 0) >= 0 ? (modeObj.colorCurrentStreak || 0) + 1 : 1;
+            if (modeObj.colorCurrentStreak > (modeObj.maxColorWinStreak || 0)) {
+              modeObj.maxColorWinStreak = modeObj.colorCurrentStreak;
+            }
           } else {
             modeObj.colorLoss += 1;
+            modeObj.colorCurrentStreak = (modeObj.colorCurrentStreak || 0) <= 0 ? (modeObj.colorCurrentStreak || 0) - 1 : -1;
+            if (Math.abs(modeObj.colorCurrentStreak) > (modeObj.maxColorLossStreak || 0)) {
+              modeObj.maxColorLossStreak = Math.abs(modeObj.colorCurrentStreak);
+            }
           }
 
           entry.streakAtSettlement = modeObj.currentStreak;

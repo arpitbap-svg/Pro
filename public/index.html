@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>WinGo 30S 24/7 Cloud Predictor (3 to 10 Digit)</title>
+<title>WinGo 30S 24/7 Cloud Predictor (Color vs B/S+Color)</title>
 <style>
   :root {
     --bg: #080c14;
@@ -19,15 +19,33 @@
     --small: #3b82f6;
     --accent: #38bdf8;
     --gold: #fbbf24;
+    --purple: #a855f7;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
   body { background: var(--bg); color: var(--text); padding: 12px; max-width: 860px; margin: 0 auto; line-height: 1.4; }
   header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
-  h1 { font-size: 1.05rem; font-weight: 800; color: #fff; }
+  h1 { font-size: 1.02rem; font-weight: 800; color: #fff; }
   .badge { font-size: 0.7rem; padding: 3px 9px; border-radius: 99px; background: #1e293b; border: 1px solid #334155; color: var(--accent); font-weight: 600; }
   .pulse { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: var(--green); box-shadow: 0 0 8px var(--green); }
 
-  /* 3 to 10 Mode Switcher Grid (4x2) */
+  /* Top-Level Engine Group Tabs (Color Only vs Big/Small + Color) */
+  .group-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+  .group-btn {
+    background: #0d1320; border: 2px solid var(--border); color: var(--muted);
+    padding: 10px 8px; border-radius: 11px; cursor: pointer; text-align: center; transition: 0.15s;
+  }
+  .group-btn.active-color {
+    background: linear-gradient(135deg, #064e3b, #0f172a);
+    border-color: var(--green); color: #fff; box-shadow: 0 0 14px rgba(16, 185, 129, 0.25);
+  }
+  .group-btn.active-both {
+    background: linear-gradient(135deg, #3b0764, #1e1b4b);
+    border-color: var(--purple); color: #fff; box-shadow: 0 0 14px rgba(168, 85, 247, 0.3);
+  }
+  .group-title { font-size: 0.88rem; font-weight: 900; letter-spacing: 0.02em; }
+  .group-desc { font-size: 0.65rem; opacity: 0.85; margin-top: 2px; }
+
+  /* 3 to 10 Sub-Tabs Grid (4x2) */
   .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
   .tab-btn {
     background: var(--card); border: 1px solid var(--border); color: var(--muted);
@@ -55,6 +73,7 @@
   .c-small { color: var(--small); }
   .c-accent { color: var(--accent); }
   .c-gold { color: var(--gold); }
+  .c-purple { color: #d8b4fe; }
 
   .pred-banner { background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%); border: 1px solid #3730a3; border-radius: 12px; padding: 15px; text-align: center; margin-bottom: 12px; }
   .pred-main { font-size: 1.9rem; font-weight: 900; letter-spacing: 0.04em; margin: 6px 0; }
@@ -67,12 +86,10 @@
   .pill { display: inline-block; padding: 2px 6px; border-radius: 5px; font-weight: 700; font-size: 0.7rem; }
   .pill-green { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }
   .pill-red { background: var(--red-bg); color: var(--red); border: 1px solid rgba(239,68,68,0.35); }
-  .pill-big { background: rgba(245,158,11,0.16); color: var(--big); border: 1px solid rgba(245,158,11,0.35); }
-  .pill-small { background: rgba(59,130,246,0.16); color: var(--small); border: 1px solid rgba(59,130,246,0.35); }
   .pill-pending { background: rgba(156,163,175,0.15); color: #d1d5db; border: 1px solid rgba(156,163,175,0.3); }
 
   .control-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  select, input[type="number"] { background: #080c14; border: 1px solid #374151; color: #fff; padding: 7px 10px; border-radius: 8px; font-size: 0.8rem; flex: 1; }
+  select { background: #080c14; border: 1px solid #374151; color: #fff; padding: 7px 10px; border-radius: 8px; font-size: 0.8rem; flex: 1; }
   button.secondary { background: #1f2937; color: #e5e7eb; border: 1px solid #374151; padding: 8px 12px; border-radius: 8px; font-weight: 600; font-size: 0.8rem; cursor: pointer; }
   button.danger { background: rgba(239,68,68,0.2); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); padding: 4px 10px; border-radius: 6px; font-weight: 700; font-size: 0.72rem; cursor: pointer; }
 
@@ -86,7 +103,7 @@
 
 <header>
   <div>
-    <h1>WinGo 30S 24/7 Cloud Predictor (3–10 Digit)</h1>
+    <h1>WinGo 30S 24/7 Cloud Predictor (16 Engines)</h1>
     <div style="font-size:0.72rem; color:var(--muted); margin-top:2px;">
       <span class="pulse"></span>
       <span id="serverStatusText">Connecting to 24/7 Server...</span>
@@ -98,7 +115,19 @@
   </div>
 </header>
 
-<!-- 3 / 4 / 5 / 6 / 7 / 8 / 9 / 10 Digit Switcher Tabs -->
+<!-- TOP LEVEL TABS: Color Only vs Big/Small + Color -->
+<div class="group-tabs">
+  <div class="group-btn active-color" id="groupBtn-color" onclick="switchGroup('color')">
+    <div class="group-title">1. COLOR ONLY MATCH</div>
+    <div class="group-desc">1st–2nd Num + 3rd–10th Color</div>
+  </div>
+  <div class="group-btn" id="groupBtn-both" onclick="switchGroup('both')">
+    <div class="group-title">2. BIG/SMALL + COLOR</div>
+    <div class="group-desc">1st–2nd Num + 3rd–10th B/S & Color</div>
+  </div>
+</div>
+
+<!-- 8 SUB-TABS (3 to 10 Digit) -->
 <div class="tabs" id="modeTabsGrid">
   <div class="tab-btn active" id="tab-3" onclick="switchStep('3')">
     <div class="tab-title">3-DIGIT</div>
@@ -137,7 +166,7 @@
 <!-- Lifetime Scoreboard & Streak (Big/Small + Color All-Time Streaks) -->
 <div class="card">
   <div class="card-title">
-    <span id="scoreboardTitle">3-Digit Lifetime Scoreboard & All-Time Streaks</span>
+    <span id="scoreboardTitle">Color-Only • 3-Digit All-Time Streaks</span>
     <span class="badge" id="accBadge">B/S: 0% | Col: 0%</span>
   </div>
 
@@ -186,9 +215,9 @@
 
 <!-- Next Period Prediction Banner -->
 <div class="pred-banner">
-  <div style="font-size:0.78rem; color:#c7d2fe;">
-    ACTIVE ENGINE: <strong id="activeEngineLabel" style="color:#fff;">3-DIGIT</strong> &nbsp;|&nbsp;
-    NEXT PERIOD: <strong id="nextPeriodText" class="c-gold">--</strong>
+  <div style="font-size:0.76rem; color:#c7d2fe;">
+    MODE: <strong id="activeEngineLabel" style="color:#fff;">COLOR ONLY • 3-DIGIT</strong> &nbsp;|&nbsp;
+    NEXT: <strong id="nextPeriodText" class="c-gold">--</strong>
   </div>
   <div class="pred-main" id="predMainText">LOADING...</div>
   <div id="predSubText" style="font-size:0.76rem; color:#a5b4fc;">Background engine running 24/7 on server</div>
@@ -216,7 +245,7 @@
 <!-- Live 10-Draw Trigger Window -->
 <div class="card">
   <div class="card-title">
-    <span>Latest 10 API Results (Active Digits Highlighted)</span>
+    <span>Latest 10 API Results (Active Filter Highlighted)</span>
     <span class="badge" id="validVotesBadge">Valid CSV Votes: 0</span>
   </div>
   <div class="grid-5" id="liveWindowGrid">
@@ -275,8 +304,16 @@
 
 <script>
 const STEP_MODES = ['3', '4', '5', '6', '7', '8', '9', '10'];
+let selectedGroup = 'color'; // 'color' | 'both'
 let selectedStep = '3';
 let latestState = null;
+
+function switchGroup(grp) {
+  selectedGroup = grp;
+  document.getElementById('groupBtn-color').className = 'group-btn' + (grp === 'color' ? ' active-color' : '');
+  document.getElementById('groupBtn-both').className = 'group-btn' + (grp === 'both' ? ' active-both' : '');
+  renderUI();
+}
 
 function switchStep(step) {
   selectedStep = String(step);
@@ -288,26 +325,30 @@ function switchStep(step) {
 }
 
 function renderUI() {
-  if (!latestState) return;
+  if (!latestState || !latestState.groups) return;
   document.getElementById('csvBadge').innerText = `CSV: ${latestState.csvCount}`;
   document.getElementById('serverStatusText').innerText = `${latestState.apiStatus} • Last Draw: #${(latestState.lastProcessedPeriod || '--').slice(-5)}`;
   document.getElementById('matchModeSelect').value = latestState.matchMode || 'number';
 
-  // Update summary counters on all 8 tabs (3 to 10)
+  const activeGroupObj = latestState.groups[selectedGroup];
+  if (!activeGroupObj) return;
+
+  // Update summary counters on all 8 sub-tabs for the active top-level group
   STEP_MODES.forEach(k => {
-    const m = latestState.modes && latestState.modes[k];
+    const m = activeGroupObj[k];
     if (!m) return;
     const stk = m.currentStreak > 0 ? `+${m.currentStreak}` : `${m.currentStreak}`;
     const subEl = document.getElementById(`tabSub-${k}`);
     if (subEl) subEl.innerText = `W:${m.totalWins} L:${m.totalLoss} | S:${stk}`;
   });
 
-  const mode = latestState.modes[selectedStep];
+  const mode = activeGroupObj[selectedStep];
   if (!mode) return;
   const stepNum = parseInt(selectedStep, 10);
+  const groupLabel = selectedGroup === 'both' ? 'B/S + COLOR' : 'COLOR ONLY';
 
-  document.getElementById('scoreboardTitle').innerText = `${selectedStep}-Digit Lifetime Scoreboard & All-Time Streaks`;
-  document.getElementById('activeEngineLabel').innerText = `${selectedStep}-DIGIT`;
+  document.getElementById('scoreboardTitle').innerText = `${groupLabel} • ${selectedStep}-Digit All-Time Streaks`;
+  document.getElementById('activeEngineLabel').innerText = `${groupLabel} • ${selectedStep}-DIGIT`;
   document.getElementById('totalWins').innerText = mode.totalWins || 0;
   document.getElementById('totalLoss').innerText = mode.totalLoss || 0;
   document.getElementById('colorWins').innerText = mode.colorWins || 0;
@@ -357,7 +398,7 @@ function renderUI() {
   } else if (pred.validCount === 0) {
     document.getElementById('nextPeriodText').innerText = pred.nextPeriod;
     document.getElementById('predMainText').innerText = 'NO CSV MATCH';
-    document.getElementById('predSubText').innerText = `0 matching sequences found in ${selectedStep}-Digit mode`;
+    document.getElementById('predSubText').innerText = `0 matching sequences found in ${groupLabel} (${selectedStep}-Digit)`;
     document.getElementById('validVotesBadge').innerText = 'Valid CSV Votes: 0';
     document.getElementById('bigVoteText').innerText = 'BIG: 0 (0%)';
     document.getElementById('smallVoteText').innerText = 'SMALL: 0 (0%)';
@@ -372,7 +413,7 @@ function renderUI() {
     document.getElementById('validVotesBadge').innerText = `Valid CSV Votes: ${pred.validCount}`;
     document.getElementById('predMainText').innerHTML =
       `<span class="${pred.predSize === 'BIG' ? 'c-big' : 'c-small'}">${pred.predSize}</span> &nbsp;|&nbsp; <span class="${pred.predColor === 'GREEN' ? 'c-green' : 'c-red'}">${pred.predColor}</span> (${pred.predNum})`;
-    document.getElementById('predSubText').innerText = `Voted from ${pred.validCount} CSV matches (${selectedStep}-Digit Filter)`;
+    document.getElementById('predSubText').innerText = `Voted from ${pred.validCount} CSV matches (${groupLabel} • ${selectedStep}-Digit)`;
 
     const bigPct = Math.round((pred.bigVotes / pred.validCount) * 100);
     const smallPct = 100 - bigPct;
@@ -398,8 +439,20 @@ function renderUI() {
       const pos = idx + 1;
       const suffix = pos === 1 ? 'st' : (pos === 2 ? 'nd' : (pos === 3 ? 'rd' : 'th'));
       const isUsed = idx < stepNum;
-      const label = isUsed ? (pos <= 2 ? `${pos}${suffix} (Num)` : `${pos}${suffix} (Col)`) : `${pos}${suffix} (Skip)`;
-      const borderStyle = isUsed ? (pos <= 2 ? 'border-color: var(--accent);' : 'border-color: var(--gold);') : 'opacity: 0.4;';
+      let label = `${pos}${suffix} (Skip)`;
+      let borderStyle = 'opacity: 0.4;';
+      if (isUsed) {
+        if (pos <= 2) {
+          label = `${pos}${suffix} (Num)`;
+          borderStyle = 'border-color: var(--accent);';
+        } else if (selectedGroup === 'both') {
+          label = `${pos}${suffix} (B/S+Col)`;
+          borderStyle = 'border-color: var(--purple);';
+        } else {
+          label = `${pos}${suffix} (Col)`;
+          borderStyle = 'border-color: var(--gold);';
+        }
+      }
       return `
         <div class="stat-box" style="${borderStyle}">
           <div class="stat-label">${label}</div>
@@ -412,7 +465,7 @@ function renderUI() {
 
   // Render Last 100 History Table
   const hist = mode.history || [];
-  document.getElementById('historyTableTitle').innerText = `${selectedStep}-Digit Last 100 Predictions (${hist.length} / 100)`;
+  document.getElementById('historyTableTitle').innerText = `${groupLabel} • ${selectedStep}-Digit History (${hist.length} / 100)`;
   const tbody = document.getElementById('historyTableBody');
   if (hist.length === 0) {
     tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--muted);">No predictions recorded yet for this mode...</td></tr>';
@@ -477,7 +530,7 @@ async function resetCurrentMode() {
   await fetch('/api/reset', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ step: selectedStep })
+    body: JSON.stringify({ group: selectedGroup, step: selectedStep })
   });
   fetchState();
 }

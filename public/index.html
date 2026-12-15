@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>WinGo 30S 24/7 Cloud Predictor (24 Engines + Master Consensus)</title>
+<title>WinGo 30S 24/7 Cloud Predictor (Final + 2 to 10 Digit)</title>
 <style>
   :root {
     --bg: #080c14;
@@ -21,7 +21,6 @@
     --odd: #ec4899;
     --accent: #38bdf8;
     --gold: #fbbf24;
-    --purple: #a855f7;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
   body { background: var(--bg); color: var(--text); padding: 12px; max-width: 900px; margin: 0 auto; line-height: 1.4; }
@@ -30,52 +29,35 @@
   .badge { font-size: 0.68rem; padding: 3px 9px; border-radius: 99px; background: #1e293b; border: 1px solid #334155; color: var(--accent); font-weight: 600; }
   .pulse { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: var(--green); box-shadow: 0 0 8px var(--green); }
 
-  /* Master Consensus Banner (All 24 Engines Combined) */
-  .master-card {
-    background: linear-gradient(135deg, #091526 0%, #1c1038 50%, #091c18 100%);
-    border: 2px solid var(--gold); border-radius: 13px; padding: 14px; margin-bottom: 12px;
-    box-shadow: 0 0 18px rgba(251, 191, 36, 0.15);
+  /* Unified Mode Switcher: ★ FINAL VOTE + 2-DIGIT to 10-DIGIT (5x2 Grid = 10 Tabs) */
+  .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 12px; }
+  .tab-btn {
+    background: var(--card); border: 1px solid var(--border); color: var(--muted);
+    padding: 8px 3px; border-radius: 9px; cursor: pointer; text-align: center; transition: 0.15s;
   }
-  .master-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-  .master-title { font-size: 0.78rem; font-weight: 900; color: var(--gold); letter-spacing: 0.04em; text-transform: uppercase; }
-  .master-result {
-    font-size: 1.55rem; font-weight: 900; text-align: center; padding: 6px 0;
-    letter-spacing: 0.03em; background: rgba(0,0,0,0.3); border-radius: 8px; margin-bottom: 10px;
+  .tab-btn.final-tab {
+    border-color: rgba(251, 191, 36, 0.45);
+    color: var(--gold);
   }
-  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+  .tab-btn.active {
+    background: linear-gradient(135deg, #0f172a, #1e1b4b);
+    border-color: var(--accent); color: #fff; box-shadow: 0 0 12px rgba(56, 189, 248, 0.28);
+  }
+  .tab-btn.final-tab.active {
+    background: linear-gradient(135deg, #291d05, #1e1b4b);
+    border-color: var(--gold); color: #fff; box-shadow: 0 0 14px rgba(251, 191, 36, 0.35);
+  }
+  .tab-title { font-size: 0.76rem; font-weight: 900; }
+  .tab-sub { font-size: 0.58rem; margin-top: 2px; opacity: 0.9; }
+
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 13px; margin-bottom: 12px; }
+  .card-title { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
+
   .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
   .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
   .stat-box { background: #0b101b; border: 1px solid var(--border); border-radius: 8px; padding: 7px 4px; text-align: center; }
   .stat-label { font-size: 0.6rem; color: var(--muted); text-transform: uppercase; }
   .stat-val { font-size: 1.05rem; font-weight: 800; margin-top: 2px; }
-
-  /* 3 Top-Level Engine Group Tabs */
-  .group-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 10px; }
-  .group-btn {
-    background: #0d1320; border: 2px solid var(--border); color: var(--muted);
-    padding: 9px 5px; border-radius: 10px; cursor: pointer; text-align: center; transition: 0.15s;
-  }
-  .group-btn.active-color { background: linear-gradient(135deg, #064e3b, #0f172a); border-color: var(--green); color: #fff; }
-  .group-btn.active-both { background: linear-gradient(135deg, #3b0764, #1e1b4b); border-color: var(--purple); color: #fff; }
-  .group-btn.active-all3 { background: linear-gradient(135deg, #0e7490, #1e1b4b); border-color: var(--even); color: #fff; }
-  .group-title { font-size: 0.78rem; font-weight: 900; }
-  .group-desc { font-size: 0.6rem; opacity: 0.85; margin-top: 2px; }
-
-  /* 3 to 10 Sub-Tabs Grid (4x2) */
-  .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
-  .tab-btn {
-    background: var(--card); border: 1px solid var(--border); color: var(--muted);
-    padding: 8px 4px; border-radius: 9px; cursor: pointer; text-align: center; transition: 0.15s;
-  }
-  .tab-btn.active {
-    background: linear-gradient(135deg, #0f172a, #1e1b4b);
-    border-color: var(--accent); color: #fff; box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
-  }
-  .tab-title { font-size: 0.82rem; font-weight: 800; }
-  .tab-sub { font-size: 0.61rem; margin-top: 2px; opacity: 0.9; }
-
-  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 13px; margin-bottom: 12px; }
-  .card-title { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
 
   .c-green { color: var(--green); }
   .c-red { color: var(--red); }
@@ -87,6 +69,7 @@
   .c-gold { color: var(--gold); }
 
   .pred-banner { background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%); border: 1px solid #3730a3; border-radius: 12px; padding: 15px; text-align: center; margin-bottom: 12px; }
+  .pred-banner.final-banner { background: linear-gradient(135deg, #1c1505 0%, #1e1b4b 100%); border: 2px solid var(--gold); }
   .pred-main { font-size: 1.65rem; font-weight: 900; letter-spacing: 0.03em; margin: 6px 0; }
   .bar-wrap { height: 8px; background: #080c14; border-radius: 99px; overflow: hidden; display: flex; margin: 4px 0 8px; border: 1px solid var(--border); }
   .bar-big { background: var(--big); height: 100%; transition: width 0.25s; }
@@ -100,6 +83,11 @@
   .pill-green { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }
   .pill-red { background: var(--red-bg); color: var(--red); border: 1px solid rgba(239,68,68,0.35); }
   .pill-pending { background: rgba(156,163,175,0.15); color: #d1d5db; border: 1px solid rgba(156,163,175,0.3); }
+
+  /* Quick Live Summary Strip of All 9 Engines when viewing Final Tab */
+  .mini-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
+  .mini-box { background: #090e18; border: 1px solid var(--border); border-radius: 7px; padding: 6px; font-size: 0.68rem; text-align: center; cursor: pointer; }
+  .mini-box:hover { border-color: var(--accent); }
 
   .control-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   select { background: #080c14; border: 1px solid #374151; color: #fff; padding: 7px 10px; border-radius: 8px; font-size: 0.8rem; flex: 1; }
@@ -116,7 +104,7 @@
 
 <header>
   <div>
-    <h1>WinGo 30S 24/7 Cloud Predictor (24 Engines)</h1>
+    <h1>WinGo 30S 24/7 Cloud Predictor (Final + 2–10 Digit)</h1>
     <div style="font-size:0.72rem; color:var(--muted); margin-top:2px;">
       <span class="pulse"></span>
       <span id="serverStatusText">Connecting to 24/7 Server...</span>
@@ -128,88 +116,96 @@
   </div>
 </header>
 
-<!-- MASTER CONSENSUS CARD: COMBINED VOTING ACROSS ALL 24 ENGINES -->
-<div class="master-card">
-  <div class="master-header">
-    <span class="master-title">★ All-Engine Master Final Consensus</span>
-    <span class="badge" id="masterActiveBadge">Active Engines: 0 / 24</span>
+<!-- UNIFIED TABS: ★ FINAL VOTE + 2-DIGIT to 10-DIGIT -->
+<div class="tabs">
+  <div class="tab-btn final-tab active" id="tab-final" onclick="switchTarget('final')">
+    <div class="tab-title">★ FINAL VOTE</div>
+    <div class="tab-sub" id="tabSub-final">W:0 L:0 | S:0</div>
   </div>
-  <div class="master-result" id="masterFinalText">CALCULATING MASTER VOTE...</div>
-  <div class="grid-3">
-    <div class="stat-box" style="border-color: rgba(245,158,11,0.4);">
-      <div class="stat-label">Engines B / S Vote</div>
-      <div class="stat-val" style="font-size:0.95rem;" id="masterBsCount">--</div>
-      <div class="stat-label" id="masterBsRaw">CSV: 0 vs 0</div>
-    </div>
-    <div class="stat-box" style="border-color: rgba(16,185,129,0.4);">
-      <div class="stat-label">Engines G / R Vote</div>
-      <div class="stat-val" style="font-size:0.95rem;" id="masterGrCount">--</div>
-      <div class="stat-label" id="masterGrRaw">CSV: 0 vs 0</div>
-    </div>
-    <div class="stat-box" style="border-color: rgba(6,182,212,0.4);">
-      <div class="stat-label">Engines E / O Vote</div>
-      <div class="stat-val" style="font-size:0.95rem;" id="masterEoCount">--</div>
-      <div class="stat-label" id="masterEoRaw">CSV: 0 vs 0</div>
-    </div>
+  <div class="tab-btn" id="tab-2" onclick="switchTarget('2')">
+    <div class="tab-title">2-DIGIT</div>
+    <div class="tab-sub" id="tabSub-2">W:0 L:0 | S:0</div>
   </div>
-</div>
-
-<!-- 3 TOP-LEVEL TABS: Color Only | Big/Small + Color | B/S + Color + Even/Odd -->
-<div class="group-tabs">
-  <div class="group-btn active-color" id="groupBtn-color" onclick="switchGroup('color')">
-    <div class="group-title">1. COLOR ONLY</div>
-    <div class="group-desc">1–2 Num + 3–10 Color</div>
-  </div>
-  <div class="group-btn" id="groupBtn-both" onclick="switchGroup('both')">
-    <div class="group-title">2. B/S + COLOR</div>
-    <div class="group-desc">1–2 Num + 3–10 B/S & Col</div>
-  </div>
-  <div class="group-btn" id="groupBtn-all3" onclick="switchGroup('all3')">
-    <div class="group-title">3. B/S + COL + E/O</div>
-    <div class="group-desc">1–2 Num + 3–10 All 3</div>
-  </div>
-</div>
-
-<!-- 8 SUB-TABS (3 to 10 Digit) -->
-<div class="tabs" id="modeTabsGrid">
-  <div class="tab-btn active" id="tab-3" onclick="switchStep('3')">
+  <div class="tab-btn" id="tab-3" onclick="switchTarget('3')">
     <div class="tab-title">3-DIGIT</div>
     <div class="tab-sub" id="tabSub-3">W:0 L:0 | S:0</div>
   </div>
-  <div class="tab-btn" id="tab-4" onclick="switchStep('4')">
+  <div class="tab-btn" id="tab-4" onclick="switchTarget('4')">
     <div class="tab-title">4-DIGIT</div>
     <div class="tab-sub" id="tabSub-4">W:0 L:0 | S:0</div>
   </div>
-  <div class="tab-btn" id="tab-5" onclick="switchStep('5')">
+  <div class="tab-btn" id="tab-5" onclick="switchTarget('5')">
     <div class="tab-title">5-DIGIT</div>
     <div class="tab-sub" id="tabSub-5">W:0 L:0 | S:0</div>
   </div>
-  <div class="tab-btn" id="tab-6" onclick="switchStep('6')">
+  <div class="tab-btn" id="tab-6" onclick="switchTarget('6')">
     <div class="tab-title">6-DIGIT</div>
     <div class="tab-sub" id="tabSub-6">W:0 L:0 | S:0</div>
   </div>
-  <div class="tab-btn" id="tab-7" onclick="switchStep('7')">
+  <div class="tab-btn" id="tab-7" onclick="switchTarget('7')">
     <div class="tab-title">7-DIGIT</div>
     <div class="tab-sub" id="tabSub-7">W:0 L:0 | S:0</div>
   </div>
-  <div class="tab-btn" id="tab-8" onclick="switchStep('8')">
+  <div class="tab-btn" id="tab-8" onclick="switchTarget('8')">
     <div class="tab-title">8-DIGIT</div>
     <div class="tab-sub" id="tabSub-8">W:0 L:0 | S:0</div>
   </div>
-  <div class="tab-btn" id="tab-9" onclick="switchStep('9')">
+  <div class="tab-btn" id="tab-9" onclick="switchTarget('9')">
     <div class="tab-title">9-DIGIT</div>
     <div class="tab-sub" id="tabSub-9">W:0 L:0 | S:0</div>
   </div>
-  <div class="tab-btn" id="tab-10" onclick="switchStep('10')">
+  <div class="tab-btn" id="tab-10" onclick="switchTarget('10')">
     <div class="tab-title">10-DIGIT</div>
     <div class="tab-sub" id="tabSub-10">W:0 L:0 | S:0</div>
   </div>
 </div>
 
+<!-- Active Mode Prediction Banner -->
+<div class="pred-banner final-banner" id="predBannerBox">
+  <div style="font-size:0.75rem; color:#c7d2fe;">
+    ACTIVE VIEW: <strong id="activeEngineLabel" style="color:var(--gold);">★ FINAL MASTER CONSENSUS</strong> &nbsp;|&nbsp;
+    NEXT: <strong id="nextPeriodText" class="c-gold">--</strong>
+  </div>
+  <div class="pred-main" id="predMainText">LOADING...</div>
+  <div id="predSubText" style="font-size:0.74rem; color:#a5b4fc;">Strict Match: 1st–2nd Num + 3rd–Nth (B/S + Color + Even/Odd)</div>
+
+  <div style="margin-top:10px;">
+    <div style="display:flex; justify-content:space-between; font-size:0.72rem; font-weight:700;">
+      <span class="c-big" id="bigVoteText">BIG: 0 (0%)</span>
+      <span class="c-small" id="smallVoteText">SMALL: 0 (0%)</span>
+    </div>
+    <div class="bar-wrap">
+      <div class="bar-big" id="bigBar" style="width:50%"></div>
+      <div class="bar-small" id="smallBar" style="width:50%"></div>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; font-size:0.72rem; font-weight:700;">
+      <span class="c-green" id="greenVoteText">GREEN: 0 (0%)</span>
+      <span class="c-red" id="redVoteText">RED: 0 (0%)</span>
+    </div>
+    <div class="bar-wrap">
+      <div class="bar-green" id="greenBar" style="width:50%"></div>
+      <div class="bar-red" id="redBar" style="width:50%"></div>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; font-size:0.72rem; font-weight:700;">
+      <span class="c-even" id="evenVoteText">EVEN: 0 (0%)</span>
+      <span class="c-odd" id="oddVoteText">ODD: 0 (0%)</span>
+    </div>
+    <div class="bar-wrap" style="margin-bottom:0;">
+      <div class="bar-even" id="evenBar" style="width:50%"></div>
+      <div class="bar-odd" id="oddBar" style="width:50%"></div>
+    </div>
+  </div>
+
+  <!-- Live Breakdown of All 9 Engines (2-Digit to 10-Digit) -->
+  <div class="mini-grid" id="allEnginesMiniGrid"></div>
+</div>
+
 <!-- Lifetime Scoreboard & Streak (Big/Small + Color + Even/Odd All-Time Streaks) -->
 <div class="card">
   <div class="card-title">
-    <span id="scoreboardTitle">COLOR ONLY • 3-Digit All-Time Streaks</span>
+    <span id="scoreboardTitle">★ FINAL VOTE • All-Time Streaks</span>
     <span class="badge" id="accBadge">B/S:0% | Col:0% | E/O:0%</span>
   </div>
 
@@ -277,50 +273,11 @@
   </div>
 </div>
 
-<!-- Individual Selected Engine Prediction Banner -->
-<div class="pred-banner">
-  <div style="font-size:0.75rem; color:#c7d2fe;">
-    SELECTED ENGINE: <strong id="activeEngineLabel" style="color:#fff;">COLOR ONLY • 3-DIGIT</strong> &nbsp;|&nbsp;
-    NEXT: <strong id="nextPeriodText" class="c-gold">--</strong>
-  </div>
-  <div class="pred-main" id="predMainText">LOADING...</div>
-  <div id="predSubText" style="font-size:0.74rem; color:#a5b4fc;">Background engine running 24/7 on server</div>
-
-  <div style="margin-top:10px;">
-    <div style="display:flex; justify-content:space-between; font-size:0.72rem; font-weight:700;">
-      <span class="c-big" id="bigVoteText">BIG: 0 (0%)</span>
-      <span class="c-small" id="smallVoteText">SMALL: 0 (0%)</span>
-    </div>
-    <div class="bar-wrap">
-      <div class="bar-big" id="bigBar" style="width:50%"></div>
-      <div class="bar-small" id="smallBar" style="width:50%"></div>
-    </div>
-
-    <div style="display:flex; justify-content:space-between; font-size:0.72rem; font-weight:700;">
-      <span class="c-green" id="greenVoteText">GREEN: 0 (0%)</span>
-      <span class="c-red" id="redVoteText">RED: 0 (0%)</span>
-    </div>
-    <div class="bar-wrap">
-      <div class="bar-green" id="greenBar" style="width:50%"></div>
-      <div class="bar-red" id="redBar" style="width:50%"></div>
-    </div>
-
-    <div style="display:flex; justify-content:space-between; font-size:0.72rem; font-weight:700;">
-      <span class="c-even" id="evenVoteText">EVEN: 0 (0%)</span>
-      <span class="c-odd" id="oddVoteText">ODD: 0 (0%)</span>
-    </div>
-    <div class="bar-wrap" style="margin-bottom:0;">
-      <div class="bar-even" id="evenBar" style="width:50%"></div>
-      <div class="bar-odd" id="oddBar" style="width:50%"></div>
-    </div>
-  </div>
-</div>
-
 <!-- Live 10-Draw Trigger Window -->
 <div class="card">
   <div class="card-title">
-    <span>Latest 10 API Results (Active Filter Highlighted)</span>
-    <span class="badge" id="validVotesBadge">Valid CSV Votes: 0</span>
+    <span>Latest 10 API Results (1–2 Num • 3–10 B/S+Col+E/O)</span>
+    <span class="badge" id="validVotesBadge">Valid Matches: 0</span>
   </div>
   <div class="grid-5" id="liveWindowGrid">
     <div class="stat-box"><div class="stat-label">1st</div><div class="stat-val">--</div></div>
@@ -339,8 +296,8 @@
 <!-- Last 100 Background History Table (Auto-pruned > 100) -->
 <div class="card">
   <div class="card-title">
-    <span id="historyTableTitle">3-Digit Last 100 Predictions (0 / 100)</span>
-    <button class="danger" onclick="resetCurrentMode()">Reset This Mode</button>
+    <span id="historyTableTitle">★ FINAL VOTE Last 100 Predictions (0 / 100)</span>
+    <button class="danger" onclick="resetCurrentMode()">Reset This Tab</button>
   </div>
   <div class="table-scroll">
     <table>
@@ -379,82 +336,50 @@
 </div>
 
 <script>
-const STEP_MODES = ['3', '4', '5', '6', '7', '8', '9', '10'];
-let selectedGroup = 'color'; // 'color' | 'both' | 'all3'
-let selectedStep = '3';
+const STEP_MODES = ['2', '3', '4', '5', '6', '7', '8', '9', '10'];
+const ALL_TABS = ['final', ...STEP_MODES];
+let selectedTarget = 'final'; // 'final' or '2'..'10'
 let latestState = null;
 
-function switchGroup(grp) {
-  selectedGroup = grp;
-  document.getElementById('groupBtn-color').className = 'group-btn' + (grp === 'color' ? ' active-color' : '');
-  document.getElementById('groupBtn-both').className = 'group-btn' + (grp === 'both' ? ' active-both' : '');
-  document.getElementById('groupBtn-all3').className = 'group-btn' + (grp === 'all3' ? ' active-all3' : '');
-  renderUI();
-}
-
-function switchStep(step) {
-  selectedStep = String(step);
-  STEP_MODES.forEach(k => {
+function switchTarget(target) {
+  selectedTarget = String(target);
+  ALL_TABS.forEach(k => {
     const el = document.getElementById(`tab-${k}`);
-    if (el) el.classList.toggle('active', k === selectedStep);
+    if (el) el.classList.toggle('active', k === selectedTarget);
   });
+  const banner = document.getElementById('predBannerBox');
+  if (selectedTarget === 'final') {
+    banner.classList.add('final-banner');
+  } else {
+    banner.classList.remove('final-banner');
+  }
   renderUI();
 }
 
-function renderMasterConsensus(mc) {
-  if (!mc || !mc.nextPeriod || mc.totalActiveEngines === 0) {
-    document.getElementById('masterActiveBadge').innerText = 'Active Engines: 0 / 24';
-    document.getElementById('masterFinalText').innerText = 'WAITING FOR ENGINE VOTES...';
-    document.getElementById('masterBsCount').innerText = '--';
-    document.getElementById('masterGrCount').innerText = '--';
-    document.getElementById('masterEoCount').innerText = '--';
-    return;
-  }
-
-  document.getElementById('masterActiveBadge').innerText = `Period #${mc.nextPeriod.slice(-5)} • Active: ${mc.totalActiveEngines} / 24`;
-
-  const sizeSpan = `<span class="${mc.finalSize === 'BIG' ? 'c-big' : 'c-small'}">${mc.finalSize}</span>`;
-  const colSpan = `<span class="${mc.finalColor === 'GREEN' ? 'c-green' : 'c-red'}">${mc.finalColor}</span>`;
-  const parSpan = `<span class="${mc.finalParity === 'EVEN' ? 'c-even' : 'c-odd'}">${mc.finalParity}</span>`;
-  document.getElementById('masterFinalText').innerHTML = `${sizeSpan} &nbsp;•&nbsp; ${colSpan} &nbsp;•&nbsp; ${parSpan}`;
-
-  document.getElementById('masterBsCount').innerHTML = `<span class="c-big">B:${mc.bigEngines}</span> / <span class="c-small">S:${mc.smallEngines}</span>`;
-  document.getElementById('masterBsRaw').innerText = `CSV Votes: ${mc.sumBigVotes} vs ${mc.sumSmallVotes}`;
-
-  document.getElementById('masterGrCount').innerHTML = `<span class="c-green">G:${mc.greenEngines}</span> / <span class="c-red">R:${mc.redEngines}</span>`;
-  document.getElementById('masterGrRaw').innerText = `CSV Votes: ${mc.sumGreenVotes} vs ${mc.sumRedVotes}`;
-
-  document.getElementById('masterEoCount').innerHTML = `<span class="c-even">E:${mc.evenEngines}</span> / <span class="c-odd">O:${mc.oddEngines}</span>`;
-  document.getElementById('masterEoRaw').innerText = `CSV Votes: ${mc.sumEvenVotes} vs ${mc.sumOddVotes}`;
+function updateTabSub(key, engineObj) {
+  const el = document.getElementById(`tabSub-${key}`);
+  if (!el || !engineObj) return;
+  const stk = engineObj.currentStreak > 0 ? `+${engineObj.currentStreak}` : `${engineObj.currentStreak || 0}`;
+  el.innerText = `W:${engineObj.totalWins || 0} L:${engineObj.totalLoss || 0} | S:${stk}`;
 }
 
 function renderUI() {
-  if (!latestState || !latestState.groups) return;
+  if (!latestState || !latestState.modes) return;
   document.getElementById('csvBadge').innerText = `CSV: ${latestState.csvCount}`;
   document.getElementById('serverStatusText').innerText = `${latestState.apiStatus} • Last Draw: #${(latestState.lastProcessedPeriod || '--').slice(-5)}`;
   document.getElementById('matchModeSelect').value = latestState.matchMode || 'number';
 
-  renderMasterConsensus(latestState.masterConsensus);
+  // Update summary counters on Final tab + all 2..10 tabs
+  updateTabSub('final', latestState.finalEngine);
+  STEP_MODES.forEach(k => updateTabSub(k, latestState.modes[k]));
 
-  const activeGroupObj = latestState.groups[selectedGroup];
-  if (!activeGroupObj) return;
-
-  // Update summary counters on all 8 sub-tabs for the active top-level group
-  STEP_MODES.forEach(k => {
-    const m = activeGroupObj[k];
-    if (!m) return;
-    const stk = m.currentStreak > 0 ? `+${m.currentStreak}` : `${m.currentStreak}`;
-    const subEl = document.getElementById(`tabSub-${k}`);
-    if (subEl) subEl.innerText = `W:${m.totalWins} L:${m.totalLoss} | S:${stk}`;
-  });
-
-  const mode = activeGroupObj[selectedStep];
+  const isFinal = selectedTarget === 'final';
+  const mode = isFinal ? latestState.finalEngine : latestState.modes[selectedTarget];
   if (!mode) return;
-  const stepNum = parseInt(selectedStep, 10);
-  const groupLabel = selectedGroup === 'all3' ? 'B/S + COL + E/O' : (selectedGroup === 'both' ? 'B/S + COLOR' : 'COLOR ONLY');
 
-  document.getElementById('scoreboardTitle').innerText = `${groupLabel} • ${selectedStep}-Digit All-Time Streaks`;
-  document.getElementById('activeEngineLabel').innerText = `${groupLabel} • ${selectedStep}-DIGIT`;
+  const titleLabel = isFinal ? '★ FINAL MASTER VOTE' : `${selectedTarget}-DIGIT ENGINE`;
+  document.getElementById('scoreboardTitle').innerText = `${titleLabel} • All-Time Streaks`;
+  document.getElementById('activeEngineLabel').innerText = titleLabel;
   document.getElementById('totalWins').innerText = mode.totalWins || 0;
   document.getElementById('totalLoss').innerText = mode.totalLoss || 0;
   document.getElementById('colorWins').innerText = mode.colorWins || 0;
@@ -525,9 +450,11 @@ function renderUI() {
     document.getElementById('predMainText').innerText = 'WAITING FOR DRAWS...';
   } else if (pred.validCount === 0) {
     document.getElementById('nextPeriodText').innerText = pred.nextPeriod;
-    document.getElementById('predMainText').innerText = 'NO CSV MATCH';
-    document.getElementById('predSubText').innerText = `0 matching sequences found in ${groupLabel} (${selectedStep}-Digit)`;
-    document.getElementById('validVotesBadge').innerText = 'Valid CSV Votes: 0';
+    document.getElementById('predMainText').innerHTML = `<span style="color:var(--red);">INVALID / NO STRICT MATCH</span>`;
+    document.getElementById('predSubText').innerText = isFinal
+      ? '0 engines (2–10 Digit) found an exact B/S+Color+Even/Odd match'
+      : `0 CSV rows matched 1st–2nd + all 3rd–${selectedTarget}th (B/S + Color + Even/Odd)`;
+    document.getElementById('validVotesBadge').innerText = isFinal ? 'Active Engines: 0 / 9' : 'Valid CSV Matches: 0';
     document.getElementById('bigVoteText').innerText = 'BIG: 0 (0%)';
     document.getElementById('smallVoteText').innerText = 'SMALL: 0 (0%)';
     document.getElementById('bigBar').style.width = '50%';
@@ -542,47 +469,86 @@ function renderUI() {
     document.getElementById('oddBar').style.width = '50%';
   } else {
     document.getElementById('nextPeriodText').innerText = pred.nextPeriod;
-    document.getElementById('validVotesBadge').innerText = `Valid CSV Votes: ${pred.validCount}`;
+    document.getElementById('validVotesBadge').innerText = isFinal
+      ? `Active Engines: ${pred.validCount} / 9`
+      : `Valid CSV Matches: ${pred.validCount}`;
     const parLabel = pred.predParity || ((pred.predNum % 2 === 0) ? 'EVEN' : 'ODD');
     document.getElementById('predMainText').innerHTML =
       `<span class="${pred.predSize === 'BIG' ? 'c-big' : 'c-small'}">${pred.predSize}</span> &nbsp;•&nbsp; ` +
       `<span class="${pred.predColor === 'GREEN' ? 'c-green' : 'c-red'}">${pred.predColor}</span> &nbsp;•&nbsp; ` +
       `<span class="${parLabel === 'EVEN' ? 'c-even' : 'c-odd'}">${parLabel}</span> (${pred.predNum})`;
-    document.getElementById('predSubText').innerText = `Voted from ${pred.validCount} CSV matches (${groupLabel} • ${selectedStep}-Digit)`;
 
-    const bigPct = Math.round((pred.bigVotes / pred.validCount) * 100);
+    if (isFinal) {
+      document.getElementById('predSubText').innerText =
+        `Final Master Consensus from ${pred.validCount} valid engines (CSV Total: B:${pred.csvBigVotes||0}/S:${pred.csvSmallVotes||0})`;
+    } else {
+      document.getElementById('predSubText').innerText =
+        `Voted from ${pred.validCount} strict CSV matches (${selectedTarget}-Digit)`;
+    }
+
+    const totalB = (pred.bigVotes || 0) + (pred.smallVotes || 0) || 1;
+    const bigPct = Math.round(((pred.bigVotes || 0) / totalB) * 100);
     const smallPct = 100 - bigPct;
-    const greenPct = Math.round((pred.greenVotes / pred.validCount) * 100);
+
+    const totalG = (pred.greenVotes || 0) + (pred.redVotes || 0) || 1;
+    const greenPct = Math.round(((pred.greenVotes || 0) / totalG) * 100);
     const redPct = 100 - greenPct;
-    const evenVotes = pred.evenVotes || 0;
-    const oddVotes = pred.oddVotes || 0;
-    const evenPct = Math.round((evenVotes / pred.validCount) * 100);
+
+    const totalE = (pred.evenVotes || 0) + (pred.oddVotes || 0) || 1;
+    const evenPct = Math.round(((pred.evenVotes || 0) / totalE) * 100);
     const oddPct = 100 - evenPct;
 
-    document.getElementById('bigVoteText').innerText = `BIG: ${pred.bigVotes} (${bigPct}%)`;
-    document.getElementById('smallVoteText').innerText = `SMALL: ${pred.smallVotes} (${smallPct}%)`;
+    const unitLabel = isFinal ? ' Eng' : '';
+    document.getElementById('bigVoteText').innerText = `BIG: ${pred.bigVotes}${unitLabel} (${bigPct}%)`;
+    document.getElementById('smallVoteText').innerText = `SMALL: ${pred.smallVotes}${unitLabel} (${smallPct}%)`;
     document.getElementById('bigBar').style.width = `${bigPct}%`;
     document.getElementById('smallBar').style.width = `${smallPct}%`;
 
-    document.getElementById('greenVoteText').innerText = `GREEN: ${pred.greenVotes} (${greenPct}%)`;
-    document.getElementById('redVoteText').innerText = `RED: ${pred.redVotes} (${redPct}%)`;
+    document.getElementById('greenVoteText').innerText = `GREEN: ${pred.greenVotes}${unitLabel} (${greenPct}%)`;
+    document.getElementById('redVoteText').innerText = `RED: ${pred.redVotes}${unitLabel} (${redPct}%)`;
     document.getElementById('greenBar').style.width = `${greenPct}%`;
     document.getElementById('redBar').style.width = `${redPct}%`;
 
-    document.getElementById('evenVoteText').innerText = `EVEN: ${evenVotes} (${evenPct}%)`;
-    document.getElementById('oddVoteText').innerText = `ODD: ${oddVotes} (${oddPct}%)`;
+    document.getElementById('evenVoteText').innerText = `EVEN: ${pred.evenVotes || 0}${unitLabel} (${evenPct}%)`;
+    document.getElementById('oddVoteText').innerText = `ODD: ${pred.oddVotes || 0}${unitLabel} (${oddPct}%)`;
     document.getElementById('evenBar').style.width = `${evenPct}%`;
     document.getElementById('oddBar').style.width = `${oddPct}%`;
   }
 
+  // Render Live 2–10 Digit Engine Status Grid inside banner
+  const miniGrid = document.getElementById('allEnginesMiniGrid');
+  miniGrid.innerHTML = STEP_MODES.map(k => {
+    const m = latestState.modes[k];
+    const p = m && m.currentPrediction;
+    if (!p || p.validCount === 0) {
+      return `
+        <div class="mini-box" onclick="switchTarget('${k}')">
+          <div style="font-weight:800; color:var(--muted);">${k}-DIGIT (0)</div>
+          <div style="color:#6b7280; font-size:0.65rem;">INVALID / NO MATCH</div>
+        </div>
+      `;
+    }
+    return `
+      <div class="mini-box" style="border-color: rgba(56,189,248,0.35);" onclick="switchTarget('${k}')">
+        <div style="font-weight:800; color:#fff;">${k}-DIGIT (${p.validCount})</div>
+        <div>
+          <span class="${p.predSize === 'BIG' ? 'c-big' : 'c-small'}"><strong>${p.predSize[0]}</strong></span> •
+          <span class="${p.predColor === 'GREEN' ? 'c-green' : 'c-red'}"><strong>${p.predColor[0]}</strong></span> •
+          <span class="${p.predParity === 'EVEN' ? 'c-even' : 'c-odd'}"><strong>${p.predParity[0]}</strong></span>
+        </div>
+      </div>
+    `;
+  }).join('');
+
   // Render Live 10-Draw Trigger Window in direct API order: 1st (Latest) .. 10th
+  const activeStepCount = isFinal ? 10 : parseInt(selectedTarget, 10);
   const wDirect = (latestState.liveWindow || []).slice(0, 10);
   const grid = document.getElementById('liveWindowGrid');
   if (wDirect.length > 0) {
     grid.innerHTML = wDirect.map((item, idx) => {
       const pos = idx + 1;
       const suffix = pos === 1 ? 'st' : (pos === 2 ? 'nd' : (pos === 3 ? 'rd' : 'th'));
-      const isUsed = idx < stepNum;
+      const isUsed = idx < activeStepCount;
       const parityShort = item.parity ? item.parity[0] : (item.num % 2 === 0 ? 'E' : 'O');
       let label = `${pos}${suffix} (Skip)`;
       let borderStyle = 'opacity: 0.4;';
@@ -590,15 +556,9 @@ function renderUI() {
         if (pos <= 2) {
           label = `${pos}${suffix} (Num)`;
           borderStyle = 'border-color: var(--accent);';
-        } else if (selectedGroup === 'all3') {
-          label = `${pos}${suffix} (All 3)`;
-          borderStyle = 'border-color: var(--even);';
-        } else if (selectedGroup === 'both') {
-          label = `${pos}${suffix} (B/S+Col)`;
-          borderStyle = 'border-color: var(--purple);';
         } else {
-          label = `${pos}${suffix} (Col)`;
-          borderStyle = 'border-color: var(--gold);';
+          label = `${pos}${suffix} (B/S+C+E/O)`;
+          borderStyle = 'border-color: var(--even);';
         }
       }
       return `
@@ -611,12 +571,12 @@ function renderUI() {
     }).join('');
   }
 
-  // Render Last 100 History Table
+  // Render Last 100 History Table for Selected Target ('final' or '2'..'10')
   const hist = mode.history || [];
-  document.getElementById('historyTableTitle').innerText = `${groupLabel} • ${selectedStep}-Digit History (${hist.length} / 100)`;
+  document.getElementById('historyTableTitle').innerText = `${titleLabel} Last 100 Predictions (${hist.length} / 100)`;
   const tbody = document.getElementById('historyTableBody');
   if (hist.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--muted);">No predictions recorded yet for this mode...</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--muted);">No predictions recorded yet for this tab...</td></tr>';
   } else {
     tbody.innerHTML = hist.map((row, i) => {
       const pPar = row.predParity || (row.predNum % 2 === 0 ? 'EVEN' : 'ODD');
@@ -688,7 +648,7 @@ async function resetCurrentMode() {
   await fetch('/api/reset', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ group: selectedGroup, step: selectedStep })
+    body: JSON.stringify({ target: selectedTarget })
   });
   fetchState();
 }

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>WinGo 30S 24/7 Cloud Predictor (Color vs B/S+Color)</title>
+<title>WinGo 30S 24/7 Cloud Predictor (24 Engines + Master Consensus)</title>
 <style>
   :root {
     --bg: #080c14;
@@ -17,33 +17,49 @@
     --red-bg: rgba(239, 68, 68, 0.16);
     --big: #f59e0b;
     --small: #3b82f6;
+    --even: #06b6d4;
+    --odd: #ec4899;
     --accent: #38bdf8;
     --gold: #fbbf24;
     --purple: #a855f7;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  body { background: var(--bg); color: var(--text); padding: 12px; max-width: 860px; margin: 0 auto; line-height: 1.4; }
+  body { background: var(--bg); color: var(--text); padding: 12px; max-width: 900px; margin: 0 auto; line-height: 1.4; }
   header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
-  h1 { font-size: 1.02rem; font-weight: 800; color: #fff; }
-  .badge { font-size: 0.7rem; padding: 3px 9px; border-radius: 99px; background: #1e293b; border: 1px solid #334155; color: var(--accent); font-weight: 600; }
+  h1 { font-size: 1.0rem; font-weight: 800; color: #fff; }
+  .badge { font-size: 0.68rem; padding: 3px 9px; border-radius: 99px; background: #1e293b; border: 1px solid #334155; color: var(--accent); font-weight: 600; }
   .pulse { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: var(--green); box-shadow: 0 0 8px var(--green); }
 
-  /* Top-Level Engine Group Tabs (Color Only vs Big/Small + Color) */
-  .group-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+  /* Master Consensus Banner (All 24 Engines Combined) */
+  .master-card {
+    background: linear-gradient(135deg, #091526 0%, #1c1038 50%, #091c18 100%);
+    border: 2px solid var(--gold); border-radius: 13px; padding: 14px; margin-bottom: 12px;
+    box-shadow: 0 0 18px rgba(251, 191, 36, 0.15);
+  }
+  .master-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .master-title { font-size: 0.78rem; font-weight: 900; color: var(--gold); letter-spacing: 0.04em; text-transform: uppercase; }
+  .master-result {
+    font-size: 1.55rem; font-weight: 900; text-align: center; padding: 6px 0;
+    letter-spacing: 0.03em; background: rgba(0,0,0,0.3); border-radius: 8px; margin-bottom: 10px;
+  }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+  .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .stat-box { background: #0b101b; border: 1px solid var(--border); border-radius: 8px; padding: 7px 4px; text-align: center; }
+  .stat-label { font-size: 0.6rem; color: var(--muted); text-transform: uppercase; }
+  .stat-val { font-size: 1.05rem; font-weight: 800; margin-top: 2px; }
+
+  /* 3 Top-Level Engine Group Tabs */
+  .group-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 10px; }
   .group-btn {
     background: #0d1320; border: 2px solid var(--border); color: var(--muted);
-    padding: 10px 8px; border-radius: 11px; cursor: pointer; text-align: center; transition: 0.15s;
+    padding: 9px 5px; border-radius: 10px; cursor: pointer; text-align: center; transition: 0.15s;
   }
-  .group-btn.active-color {
-    background: linear-gradient(135deg, #064e3b, #0f172a);
-    border-color: var(--green); color: #fff; box-shadow: 0 0 14px rgba(16, 185, 129, 0.25);
-  }
-  .group-btn.active-both {
-    background: linear-gradient(135deg, #3b0764, #1e1b4b);
-    border-color: var(--purple); color: #fff; box-shadow: 0 0 14px rgba(168, 85, 247, 0.3);
-  }
-  .group-title { font-size: 0.88rem; font-weight: 900; letter-spacing: 0.02em; }
-  .group-desc { font-size: 0.65rem; opacity: 0.85; margin-top: 2px; }
+  .group-btn.active-color { background: linear-gradient(135deg, #064e3b, #0f172a); border-color: var(--green); color: #fff; }
+  .group-btn.active-both { background: linear-gradient(135deg, #3b0764, #1e1b4b); border-color: var(--purple); color: #fff; }
+  .group-btn.active-all3 { background: linear-gradient(135deg, #0e7490, #1e1b4b); border-color: var(--even); color: #fff; }
+  .group-title { font-size: 0.78rem; font-weight: 900; }
+  .group-desc { font-size: 0.6rem; opacity: 0.85; margin-top: 2px; }
 
   /* 3 to 10 Sub-Tabs Grid (4x2) */
   .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
@@ -56,34 +72,31 @@
     border-color: var(--accent); color: #fff; box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
   }
   .tab-title { font-size: 0.82rem; font-weight: 800; }
-  .tab-sub { font-size: 0.62rem; margin-top: 2px; opacity: 0.9; }
+  .tab-sub { font-size: 0.61rem; margin-top: 2px; opacity: 0.9; }
 
   .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 13px; margin-bottom: 12px; }
   .card-title { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
-
-  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
-  .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-  .stat-box { background: #0b101b; border: 1px solid var(--border); border-radius: 8px; padding: 7px 4px; text-align: center; }
-  .stat-label { font-size: 0.6rem; color: var(--muted); text-transform: uppercase; }
-  .stat-val { font-size: 1.1rem; font-weight: 800; margin-top: 2px; }
 
   .c-green { color: var(--green); }
   .c-red { color: var(--red); }
   .c-big { color: var(--big); }
   .c-small { color: var(--small); }
+  .c-even { color: var(--even); }
+  .c-odd { color: var(--odd); }
   .c-accent { color: var(--accent); }
   .c-gold { color: var(--gold); }
-  .c-purple { color: #d8b4fe; }
 
   .pred-banner { background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%); border: 1px solid #3730a3; border-radius: 12px; padding: 15px; text-align: center; margin-bottom: 12px; }
-  .pred-main { font-size: 1.9rem; font-weight: 900; letter-spacing: 0.04em; margin: 6px 0; }
-  .bar-wrap { height: 9px; background: #080c14; border-radius: 99px; overflow: hidden; display: flex; margin: 6px 0 8px; border: 1px solid var(--border); }
+  .pred-main { font-size: 1.65rem; font-weight: 900; letter-spacing: 0.03em; margin: 6px 0; }
+  .bar-wrap { height: 8px; background: #080c14; border-radius: 99px; overflow: hidden; display: flex; margin: 4px 0 8px; border: 1px solid var(--border); }
   .bar-big { background: var(--big); height: 100%; transition: width 0.25s; }
   .bar-small { background: var(--small); height: 100%; transition: width 0.25s; }
   .bar-green { background: var(--green); height: 100%; transition: width 0.25s; }
   .bar-red { background: var(--red); height: 100%; transition: width 0.25s; }
+  .bar-even { background: var(--even); height: 100%; transition: width 0.25s; }
+  .bar-odd { background: var(--odd); height: 100%; transition: width 0.25s; }
 
-  .pill { display: inline-block; padding: 2px 6px; border-radius: 5px; font-weight: 700; font-size: 0.7rem; }
+  .pill { display: inline-block; padding: 2px 5px; border-radius: 4px; font-weight: 700; font-size: 0.68rem; }
   .pill-green { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }
   .pill-red { background: var(--red-bg); color: var(--red); border: 1px solid rgba(239,68,68,0.35); }
   .pill-pending { background: rgba(156,163,175,0.15); color: #d1d5db; border: 1px solid rgba(156,163,175,0.3); }
@@ -94,16 +107,16 @@
   button.danger { background: rgba(239,68,68,0.2); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); padding: 4px 10px; border-radius: 6px; font-weight: 700; font-size: 0.72rem; cursor: pointer; }
 
   .table-scroll { max-height: 360px; overflow-y: auto; }
-  table { width: 100%; border-collapse: collapse; font-size: 0.76rem; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.74rem; }
   th, td { padding: 7px 4px; text-align: left; border-bottom: 1px solid var(--border); }
-  th { color: var(--muted); font-weight: 600; font-size: 0.69rem; position: sticky; top: 0; background: var(--card); }
+  th { color: var(--muted); font-weight: 600; font-size: 0.67rem; position: sticky; top: 0; background: var(--card); }
 </style>
 </head>
 <body>
 
 <header>
   <div>
-    <h1>WinGo 30S 24/7 Cloud Predictor (16 Engines)</h1>
+    <h1>WinGo 30S 24/7 Cloud Predictor (24 Engines)</h1>
     <div style="font-size:0.72rem; color:var(--muted); margin-top:2px;">
       <span class="pulse"></span>
       <span id="serverStatusText">Connecting to 24/7 Server...</span>
@@ -115,15 +128,45 @@
   </div>
 </header>
 
-<!-- TOP LEVEL TABS: Color Only vs Big/Small + Color -->
+<!-- MASTER CONSENSUS CARD: COMBINED VOTING ACROSS ALL 24 ENGINES -->
+<div class="master-card">
+  <div class="master-header">
+    <span class="master-title">★ All-Engine Master Final Consensus</span>
+    <span class="badge" id="masterActiveBadge">Active Engines: 0 / 24</span>
+  </div>
+  <div class="master-result" id="masterFinalText">CALCULATING MASTER VOTE...</div>
+  <div class="grid-3">
+    <div class="stat-box" style="border-color: rgba(245,158,11,0.4);">
+      <div class="stat-label">Engines B / S Vote</div>
+      <div class="stat-val" style="font-size:0.95rem;" id="masterBsCount">--</div>
+      <div class="stat-label" id="masterBsRaw">CSV: 0 vs 0</div>
+    </div>
+    <div class="stat-box" style="border-color: rgba(16,185,129,0.4);">
+      <div class="stat-label">Engines G / R Vote</div>
+      <div class="stat-val" style="font-size:0.95rem;" id="masterGrCount">--</div>
+      <div class="stat-label" id="masterGrRaw">CSV: 0 vs 0</div>
+    </div>
+    <div class="stat-box" style="border-color: rgba(6,182,212,0.4);">
+      <div class="stat-label">Engines E / O Vote</div>
+      <div class="stat-val" style="font-size:0.95rem;" id="masterEoCount">--</div>
+      <div class="stat-label" id="masterEoRaw">CSV: 0 vs 0</div>
+    </div>
+  </div>
+</div>
+
+<!-- 3 TOP-LEVEL TABS: Color Only | Big/Small + Color | B/S + Color + Even/Odd -->
 <div class="group-tabs">
   <div class="group-btn active-color" id="groupBtn-color" onclick="switchGroup('color')">
-    <div class="group-title">1. COLOR ONLY MATCH</div>
-    <div class="group-desc">1st–2nd Num + 3rd–10th Color</div>
+    <div class="group-title">1. COLOR ONLY</div>
+    <div class="group-desc">1–2 Num + 3–10 Color</div>
   </div>
   <div class="group-btn" id="groupBtn-both" onclick="switchGroup('both')">
-    <div class="group-title">2. BIG/SMALL + COLOR</div>
-    <div class="group-desc">1st–2nd Num + 3rd–10th B/S & Color</div>
+    <div class="group-title">2. B/S + COLOR</div>
+    <div class="group-desc">1–2 Num + 3–10 B/S & Col</div>
+  </div>
+  <div class="group-btn" id="groupBtn-all3" onclick="switchGroup('all3')">
+    <div class="group-title">3. B/S + COL + E/O</div>
+    <div class="group-desc">1–2 Num + 3–10 All 3</div>
   </div>
 </div>
 
@@ -163,19 +206,19 @@
   </div>
 </div>
 
-<!-- Lifetime Scoreboard & Streak (Big/Small + Color All-Time Streaks) -->
+<!-- Lifetime Scoreboard & Streak (Big/Small + Color + Even/Odd All-Time Streaks) -->
 <div class="card">
   <div class="card-title">
-    <span id="scoreboardTitle">Color-Only • 3-Digit All-Time Streaks</span>
-    <span class="badge" id="accBadge">B/S: 0% | Col: 0%</span>
+    <span id="scoreboardTitle">COLOR ONLY • 3-Digit All-Time Streaks</span>
+    <span class="badge" id="accBadge">B/S:0% | Col:0% | E/O:0%</span>
   </div>
 
   <!-- Row 1: Big / Small Stats & Max Win/Loss Streak -->
-  <div style="font-size:0.68rem; color:var(--big); font-weight:700; margin-bottom:5px; text-transform:uppercase;">Big / Small All-Time Stats & Streak</div>
-  <div class="grid-4" style="margin-bottom:10px;">
+  <div style="font-size:0.66rem; color:var(--big); font-weight:700; margin-bottom:4px; text-transform:uppercase;">Big / Small All-Time Stats & Streak</div>
+  <div class="grid-4" style="margin-bottom:9px;">
     <div class="stat-box">
       <div class="stat-label">B/S Win / Loss</div>
-      <div class="stat-val" style="font-size:1.0rem;"><span class="c-green" id="totalWins">0</span> / <span class="c-red" id="totalLoss">0</span></div>
+      <div class="stat-val" style="font-size:0.96rem;"><span class="c-green" id="totalWins">0</span> / <span class="c-red" id="totalLoss">0</span></div>
     </div>
     <div class="stat-box">
       <div class="stat-label">Live B/S Streak</div>
@@ -192,11 +235,11 @@
   </div>
 
   <!-- Row 2: Color (Green / Red) Stats & Max Win/Loss Streak -->
-  <div style="font-size:0.68rem; color:var(--green); font-weight:700; margin-bottom:5px; text-transform:uppercase;">Color (Green / Red) All-Time Stats & Streak</div>
-  <div class="grid-4">
+  <div style="font-size:0.66rem; color:var(--green); font-weight:700; margin-bottom:4px; text-transform:uppercase;">Color (Green / Red) All-Time Stats & Streak</div>
+  <div class="grid-4" style="margin-bottom:9px;">
     <div class="stat-box">
       <div class="stat-label">Col Win / Loss</div>
-      <div class="stat-val" style="font-size:1.0rem;"><span class="c-green" id="colorWins">0</span> / <span class="c-red" id="colorLoss">0</span></div>
+      <div class="stat-val" style="font-size:0.96rem;"><span class="c-green" id="colorWins">0</span> / <span class="c-red" id="colorLoss">0</span></div>
     </div>
     <div class="stat-box">
       <div class="stat-label">Live Col Streak</div>
@@ -211,19 +254,40 @@
       <div class="stat-val c-red" id="maxColLossStreak">0</div>
     </div>
   </div>
+
+  <!-- Row 3: Even / Odd Stats & Max Win/Loss Streak -->
+  <div style="font-size:0.66rem; color:var(--even); font-weight:700; margin-bottom:4px; text-transform:uppercase;">Even / Odd All-Time Stats & Streak</div>
+  <div class="grid-4">
+    <div class="stat-box">
+      <div class="stat-label">E/O Win / Loss</div>
+      <div class="stat-val" style="font-size:0.96rem;"><span class="c-green" id="parityWins">0</span> / <span class="c-red" id="parityLoss">0</span></div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Live E/O Streak</div>
+      <div class="stat-val c-gold" id="liveParityStreak">0</div>
+    </div>
+    <div class="stat-box" style="border-color: rgba(16,185,129,0.45);">
+      <div class="stat-label">Max E/O Win Stk</div>
+      <div class="stat-val c-green" id="maxParityWinStreak">0</div>
+    </div>
+    <div class="stat-box" style="border-color: rgba(239,68,68,0.45);">
+      <div class="stat-label">Max E/O Loss Stk</div>
+      <div class="stat-val c-red" id="maxParityLossStreak">0</div>
+    </div>
+  </div>
 </div>
 
-<!-- Next Period Prediction Banner -->
+<!-- Individual Selected Engine Prediction Banner -->
 <div class="pred-banner">
-  <div style="font-size:0.76rem; color:#c7d2fe;">
-    MODE: <strong id="activeEngineLabel" style="color:#fff;">COLOR ONLY • 3-DIGIT</strong> &nbsp;|&nbsp;
+  <div style="font-size:0.75rem; color:#c7d2fe;">
+    SELECTED ENGINE: <strong id="activeEngineLabel" style="color:#fff;">COLOR ONLY • 3-DIGIT</strong> &nbsp;|&nbsp;
     NEXT: <strong id="nextPeriodText" class="c-gold">--</strong>
   </div>
   <div class="pred-main" id="predMainText">LOADING...</div>
-  <div id="predSubText" style="font-size:0.76rem; color:#a5b4fc;">Background engine running 24/7 on server</div>
+  <div id="predSubText" style="font-size:0.74rem; color:#a5b4fc;">Background engine running 24/7 on server</div>
 
-  <div style="margin-top:12px;">
-    <div style="display:flex; justify-content:space-between; font-size:0.73rem; font-weight:700;">
+  <div style="margin-top:10px;">
+    <div style="display:flex; justify-content:space-between; font-size:0.72rem; font-weight:700;">
       <span class="c-big" id="bigVoteText">BIG: 0 (0%)</span>
       <span class="c-small" id="smallVoteText">SMALL: 0 (0%)</span>
     </div>
@@ -231,13 +295,23 @@
       <div class="bar-big" id="bigBar" style="width:50%"></div>
       <div class="bar-small" id="smallBar" style="width:50%"></div>
     </div>
-    <div style="display:flex; justify-content:space-between; font-size:0.73rem; font-weight:700;">
+
+    <div style="display:flex; justify-content:space-between; font-size:0.72rem; font-weight:700;">
       <span class="c-green" id="greenVoteText">GREEN: 0 (0%)</span>
       <span class="c-red" id="redVoteText">RED: 0 (0%)</span>
     </div>
-    <div class="bar-wrap" style="margin-bottom:0;">
+    <div class="bar-wrap">
       <div class="bar-green" id="greenBar" style="width:50%"></div>
       <div class="bar-red" id="redBar" style="width:50%"></div>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; font-size:0.72rem; font-weight:700;">
+      <span class="c-even" id="evenVoteText">EVEN: 0 (0%)</span>
+      <span class="c-odd" id="oddVoteText">ODD: 0 (0%)</span>
+    </div>
+    <div class="bar-wrap" style="margin-bottom:0;">
+      <div class="bar-even" id="evenBar" style="width:50%"></div>
+      <div class="bar-odd" id="oddBar" style="width:50%"></div>
     </div>
   </div>
 </div>
@@ -274,14 +348,15 @@
         <tr>
           <th>#</th>
           <th>Period</th>
-          <th>Prediction</th>
+          <th>Prediction (B/S • Col • E/O)</th>
           <th>Actual</th>
-          <th>Size W/L</th>
-          <th>Color W/L</th>
+          <th>B/S</th>
+          <th>Col</th>
+          <th>E/O</th>
         </tr>
       </thead>
       <tbody id="historyTableBody">
-        <tr><td colspan="6" style="text-align:center; color:var(--muted);">Waiting for background predictions...</td></tr>
+        <tr><td colspan="7" style="text-align:center; color:var(--muted);">Waiting for background predictions...</td></tr>
       </tbody>
     </table>
   </div>
@@ -297,6 +372,7 @@
       <option value="number">1st & 2nd Rule: Exact Number</option>
       <option value="size">1st & 2nd Rule: Big / Small</option>
       <option value="color">1st & 2nd Rule: Color Only</option>
+      <option value="parity">1st & 2nd Rule: Even / Odd</option>
     </select>
     <button class="secondary" onclick="simulateDraw()">Simulate Next 30S Draw</button>
   </div>
@@ -304,7 +380,7 @@
 
 <script>
 const STEP_MODES = ['3', '4', '5', '6', '7', '8', '9', '10'];
-let selectedGroup = 'color'; // 'color' | 'both'
+let selectedGroup = 'color'; // 'color' | 'both' | 'all3'
 let selectedStep = '3';
 let latestState = null;
 
@@ -312,6 +388,7 @@ function switchGroup(grp) {
   selectedGroup = grp;
   document.getElementById('groupBtn-color').className = 'group-btn' + (grp === 'color' ? ' active-color' : '');
   document.getElementById('groupBtn-both').className = 'group-btn' + (grp === 'both' ? ' active-both' : '');
+  document.getElementById('groupBtn-all3').className = 'group-btn' + (grp === 'all3' ? ' active-all3' : '');
   renderUI();
 }
 
@@ -324,11 +401,40 @@ function switchStep(step) {
   renderUI();
 }
 
+function renderMasterConsensus(mc) {
+  if (!mc || !mc.nextPeriod || mc.totalActiveEngines === 0) {
+    document.getElementById('masterActiveBadge').innerText = 'Active Engines: 0 / 24';
+    document.getElementById('masterFinalText').innerText = 'WAITING FOR ENGINE VOTES...';
+    document.getElementById('masterBsCount').innerText = '--';
+    document.getElementById('masterGrCount').innerText = '--';
+    document.getElementById('masterEoCount').innerText = '--';
+    return;
+  }
+
+  document.getElementById('masterActiveBadge').innerText = `Period #${mc.nextPeriod.slice(-5)} • Active: ${mc.totalActiveEngines} / 24`;
+
+  const sizeSpan = `<span class="${mc.finalSize === 'BIG' ? 'c-big' : 'c-small'}">${mc.finalSize}</span>`;
+  const colSpan = `<span class="${mc.finalColor === 'GREEN' ? 'c-green' : 'c-red'}">${mc.finalColor}</span>`;
+  const parSpan = `<span class="${mc.finalParity === 'EVEN' ? 'c-even' : 'c-odd'}">${mc.finalParity}</span>`;
+  document.getElementById('masterFinalText').innerHTML = `${sizeSpan} &nbsp;•&nbsp; ${colSpan} &nbsp;•&nbsp; ${parSpan}`;
+
+  document.getElementById('masterBsCount').innerHTML = `<span class="c-big">B:${mc.bigEngines}</span> / <span class="c-small">S:${mc.smallEngines}</span>`;
+  document.getElementById('masterBsRaw').innerText = `CSV Votes: ${mc.sumBigVotes} vs ${mc.sumSmallVotes}`;
+
+  document.getElementById('masterGrCount').innerHTML = `<span class="c-green">G:${mc.greenEngines}</span> / <span class="c-red">R:${mc.redEngines}</span>`;
+  document.getElementById('masterGrRaw').innerText = `CSV Votes: ${mc.sumGreenVotes} vs ${mc.sumRedVotes}`;
+
+  document.getElementById('masterEoCount').innerHTML = `<span class="c-even">E:${mc.evenEngines}</span> / <span class="c-odd">O:${mc.oddEngines}</span>`;
+  document.getElementById('masterEoRaw').innerText = `CSV Votes: ${mc.sumEvenVotes} vs ${mc.sumOddVotes}`;
+}
+
 function renderUI() {
   if (!latestState || !latestState.groups) return;
   document.getElementById('csvBadge').innerText = `CSV: ${latestState.csvCount}`;
   document.getElementById('serverStatusText').innerText = `${latestState.apiStatus} • Last Draw: #${(latestState.lastProcessedPeriod || '--').slice(-5)}`;
   document.getElementById('matchModeSelect').value = latestState.matchMode || 'number';
+
+  renderMasterConsensus(latestState.masterConsensus);
 
   const activeGroupObj = latestState.groups[selectedGroup];
   if (!activeGroupObj) return;
@@ -345,7 +451,7 @@ function renderUI() {
   const mode = activeGroupObj[selectedStep];
   if (!mode) return;
   const stepNum = parseInt(selectedStep, 10);
-  const groupLabel = selectedGroup === 'both' ? 'B/S + COLOR' : 'COLOR ONLY';
+  const groupLabel = selectedGroup === 'all3' ? 'B/S + COL + E/O' : (selectedGroup === 'both' ? 'B/S + COLOR' : 'COLOR ONLY');
 
   document.getElementById('scoreboardTitle').innerText = `${groupLabel} • ${selectedStep}-Digit All-Time Streaks`;
   document.getElementById('activeEngineLabel').innerText = `${groupLabel} • ${selectedStep}-DIGIT`;
@@ -353,13 +459,18 @@ function renderUI() {
   document.getElementById('totalLoss').innerText = mode.totalLoss || 0;
   document.getElementById('colorWins').innerText = mode.colorWins || 0;
   document.getElementById('colorLoss').innerText = mode.colorLoss || 0;
+  document.getElementById('parityWins').innerText = mode.parityWins || 0;
+  document.getElementById('parityLoss').innerText = mode.parityLoss || 0;
 
   const totalSettled = (mode.totalWins || 0) + (mode.totalLoss || 0);
   const acc = totalSettled > 0 ? Math.round(((mode.totalWins || 0) / totalSettled) * 100) : 0;
   const colSettled = (mode.colorWins || 0) + (mode.colorLoss || 0);
   const colAcc = colSettled > 0 ? Math.round(((mode.colorWins || 0) / colSettled) * 100) : 0;
-  document.getElementById('accBadge').innerText = `B/S: ${acc}% | Col: ${colAcc}%`;
+  const parSettled = (mode.parityWins || 0) + (mode.parityLoss || 0);
+  const parAcc = parSettled > 0 ? Math.round(((mode.parityWins || 0) / parSettled) * 100) : 0;
+  document.getElementById('accBadge').innerText = `B/S:${acc}% | Col:${colAcc}% | E/O:${parAcc}%`;
 
+  // Big/Small streak
   const streakEl = document.getElementById('liveStreak');
   const bsStk = mode.currentStreak || 0;
   if (bsStk > 0) {
@@ -375,6 +486,7 @@ function renderUI() {
   document.getElementById('maxBsWinStreak').innerText = mode.maxWinStreak || 0;
   document.getElementById('maxBsLossStreak').innerText = mode.maxLossStreak || 0;
 
+  // Color streak
   const colStreakEl = document.getElementById('liveColorStreak');
   const cStk = mode.colorCurrentStreak || 0;
   if (cStk > 0) {
@@ -389,6 +501,22 @@ function renderUI() {
   }
   document.getElementById('maxColWinStreak').innerText = mode.maxColorWinStreak || 0;
   document.getElementById('maxColLossStreak').innerText = mode.maxColorLossStreak || 0;
+
+  // Even/Odd streak
+  const parStreakEl = document.getElementById('liveParityStreak');
+  const pStk = mode.parityCurrentStreak || 0;
+  if (pStk > 0) {
+    parStreakEl.innerText = `+${pStk} W`;
+    parStreakEl.className = 'stat-val c-green';
+  } else if (pStk < 0) {
+    parStreakEl.innerText = `${pStk} L`;
+    parStreakEl.className = 'stat-val c-red';
+  } else {
+    parStreakEl.innerText = '0';
+    parStreakEl.className = 'stat-val c-gold';
+  }
+  document.getElementById('maxParityWinStreak').innerText = mode.maxParityWinStreak || 0;
+  document.getElementById('maxParityLossStreak').innerText = mode.maxParityLossStreak || 0;
 
   // Prediction Banner
   const pred = mode.currentPrediction;
@@ -408,17 +536,28 @@ function renderUI() {
     document.getElementById('redVoteText').innerText = 'RED: 0 (0%)';
     document.getElementById('greenBar').style.width = '50%';
     document.getElementById('redBar').style.width = '50%';
+    document.getElementById('evenVoteText').innerText = 'EVEN: 0 (0%)';
+    document.getElementById('oddVoteText').innerText = 'ODD: 0 (0%)';
+    document.getElementById('evenBar').style.width = '50%';
+    document.getElementById('oddBar').style.width = '50%';
   } else {
     document.getElementById('nextPeriodText').innerText = pred.nextPeriod;
     document.getElementById('validVotesBadge').innerText = `Valid CSV Votes: ${pred.validCount}`;
+    const parLabel = pred.predParity || ((pred.predNum % 2 === 0) ? 'EVEN' : 'ODD');
     document.getElementById('predMainText').innerHTML =
-      `<span class="${pred.predSize === 'BIG' ? 'c-big' : 'c-small'}">${pred.predSize}</span> &nbsp;|&nbsp; <span class="${pred.predColor === 'GREEN' ? 'c-green' : 'c-red'}">${pred.predColor}</span> (${pred.predNum})`;
+      `<span class="${pred.predSize === 'BIG' ? 'c-big' : 'c-small'}">${pred.predSize}</span> &nbsp;•&nbsp; ` +
+      `<span class="${pred.predColor === 'GREEN' ? 'c-green' : 'c-red'}">${pred.predColor}</span> &nbsp;•&nbsp; ` +
+      `<span class="${parLabel === 'EVEN' ? 'c-even' : 'c-odd'}">${parLabel}</span> (${pred.predNum})`;
     document.getElementById('predSubText').innerText = `Voted from ${pred.validCount} CSV matches (${groupLabel} • ${selectedStep}-Digit)`;
 
     const bigPct = Math.round((pred.bigVotes / pred.validCount) * 100);
     const smallPct = 100 - bigPct;
     const greenPct = Math.round((pred.greenVotes / pred.validCount) * 100);
     const redPct = 100 - greenPct;
+    const evenVotes = pred.evenVotes || 0;
+    const oddVotes = pred.oddVotes || 0;
+    const evenPct = Math.round((evenVotes / pred.validCount) * 100);
+    const oddPct = 100 - evenPct;
 
     document.getElementById('bigVoteText').innerText = `BIG: ${pred.bigVotes} (${bigPct}%)`;
     document.getElementById('smallVoteText').innerText = `SMALL: ${pred.smallVotes} (${smallPct}%)`;
@@ -429,6 +568,11 @@ function renderUI() {
     document.getElementById('redVoteText').innerText = `RED: ${pred.redVotes} (${redPct}%)`;
     document.getElementById('greenBar').style.width = `${greenPct}%`;
     document.getElementById('redBar').style.width = `${redPct}%`;
+
+    document.getElementById('evenVoteText').innerText = `EVEN: ${evenVotes} (${evenPct}%)`;
+    document.getElementById('oddVoteText').innerText = `ODD: ${oddVotes} (${oddPct}%)`;
+    document.getElementById('evenBar').style.width = `${evenPct}%`;
+    document.getElementById('oddBar').style.width = `${oddPct}%`;
   }
 
   // Render Live 10-Draw Trigger Window in direct API order: 1st (Latest) .. 10th
@@ -439,12 +583,16 @@ function renderUI() {
       const pos = idx + 1;
       const suffix = pos === 1 ? 'st' : (pos === 2 ? 'nd' : (pos === 3 ? 'rd' : 'th'));
       const isUsed = idx < stepNum;
+      const parityShort = item.parity ? item.parity[0] : (item.num % 2 === 0 ? 'E' : 'O');
       let label = `${pos}${suffix} (Skip)`;
       let borderStyle = 'opacity: 0.4;';
       if (isUsed) {
         if (pos <= 2) {
           label = `${pos}${suffix} (Num)`;
           borderStyle = 'border-color: var(--accent);';
+        } else if (selectedGroup === 'all3') {
+          label = `${pos}${suffix} (All 3)`;
+          borderStyle = 'border-color: var(--even);';
         } else if (selectedGroup === 'both') {
           label = `${pos}${suffix} (B/S+Col)`;
           borderStyle = 'border-color: var(--purple);';
@@ -457,7 +605,7 @@ function renderUI() {
         <div class="stat-box" style="${borderStyle}">
           <div class="stat-label">${label}</div>
           <div class="stat-val ${item.color === 'GREEN' ? 'c-green' : 'c-red'}">${item.num}</div>
-          <div class="stat-label">${item.size[0]} • ${item.color[0]}</div>
+          <div class="stat-label">${item.size[0]} • ${item.color[0]} • ${parityShort}</div>
         </div>
       `;
     }).join('');
@@ -468,10 +616,15 @@ function renderUI() {
   document.getElementById('historyTableTitle').innerText = `${groupLabel} • ${selectedStep}-Digit History (${hist.length} / 100)`;
   const tbody = document.getElementById('historyTableBody');
   if (hist.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--muted);">No predictions recorded yet for this mode...</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--muted);">No predictions recorded yet for this mode...</td></tr>';
   } else {
     tbody.innerHTML = hist.map((row, i) => {
-      const predHtml = `<span class="${row.predSize === 'BIG' ? 'c-big' : 'c-small'}"><strong>${row.predSize}</strong></span> / <span class="${row.predColor === 'GREEN' ? 'c-green' : 'c-red'}"><strong>${row.predColor[0]}</strong></span> (${row.predNum})`;
+      const pPar = row.predParity || (row.predNum % 2 === 0 ? 'EVEN' : 'ODD');
+      const predHtml =
+        `<span class="${row.predSize === 'BIG' ? 'c-big' : 'c-small'}"><strong>${row.predSize[0]}</strong></span> • ` +
+        `<span class="${row.predColor === 'GREEN' ? 'c-green' : 'c-red'}"><strong>${row.predColor[0]}</strong></span> • ` +
+        `<span class="${pPar === 'EVEN' ? 'c-even' : 'c-odd'}"><strong>${pPar}</strong></span> (${row.predNum})`;
+
       if (row.status === 'PENDING') {
         return `
           <tr style="background: rgba(56, 189, 248, 0.06);">
@@ -479,14 +632,18 @@ function renderUI() {
             <td><strong>${row.period.slice(-6)}</strong></td>
             <td>${predHtml}</td>
             <td><span class="pill pill-pending">LIVE...</span></td>
-            <td><span class="pill pill-pending">WAIT</span></td>
-            <td><span class="pill pill-pending">WAIT</span></td>
+            <td><span class="pill pill-pending">--</span></td>
+            <td><span class="pill pill-pending">--</span></td>
+            <td><span class="pill pill-pending">--</span></td>
           </tr>
         `;
       }
-      const actualHtml = `<strong>${row.actualNum}</strong> (${row.actualSize[0]}/${row.actualColor[0]})`;
-      const sizeBadge = row.sizeWin ? '<span class="pill pill-green">WIN</span>' : '<span class="pill pill-red">LOSS</span>';
-      const colorBadge = row.colorWin ? '<span class="pill pill-green">WIN</span>' : '<span class="pill pill-red">LOSS</span>';
+      const aPar = row.actualParity || (row.actualNum % 2 === 0 ? 'EVEN' : 'ODD');
+      const actualHtml = `<strong>${row.actualNum}</strong> (${row.actualSize[0]}/${row.actualColor[0]}/${aPar[0]})`;
+      const sizeBadge = row.sizeWin ? '<span class="pill pill-green">W</span>' : '<span class="pill pill-red">L</span>';
+      const colorBadge = row.colorWin ? '<span class="pill pill-green">W</span>' : '<span class="pill pill-red">L</span>';
+      const parWinBool = row.parityWin !== undefined && row.parityWin !== null ? row.parityWin : (pPar === aPar);
+      const parityBadge = parWinBool ? '<span class="pill pill-green">W</span>' : '<span class="pill pill-red">L</span>';
       return `
         <tr>
           <td>${i + 1}</td>
@@ -495,6 +652,7 @@ function renderUI() {
           <td>${actualHtml}</td>
           <td>${sizeBadge}</td>
           <td>${colorBadge}</td>
+          <td>${parityBadge}</td>
         </tr>
       `;
     }).join('');

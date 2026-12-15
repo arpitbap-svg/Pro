@@ -12,8 +12,8 @@ const API_URL = process.env.WINGO_API_URL || 'https://draw.ar-lottery01.com/WinG
 const DATA_FILE = path.join(__dirname, 'dataset.json');
 const STATE_FILE = path.join(__dirname, 'state.json');
 
-const STEP_MODES = ['3', '4', '5', '6', '7', '8', '9', '10'];
-const FILTER_GROUPS = ['color', 'both', 'all3']; // 'color' = Color Only, 'both' = B/S + Color, 'all3' = B/S + Color + Even/Odd
+// 2-Digit through 10-Digit engines
+const STEP_MODES = ['2', '3', '4', '5', '6', '7', '8', '9', '10'];
 
 function getMeta(num) {
   const n = parseInt(num, 10);
@@ -37,10 +37,9 @@ try {
   console.error('[INIT] Error loading dataset.json:', err.message);
 }
 
-// Persistent state for each Step engine
+// Persistent state structure (shared by 'final' Master Engine and each '2'..'10' Engine)
 function createEmptyModeState() {
   return {
-    // Lifetime cumulative counters (used for all-time Streak & Win/Loss stats even after old rows are pruned)
     totalWins: 0,
     totalLoss: 0,
     colorWins: 0,
@@ -48,7 +47,7 @@ function createEmptyModeState() {
     parityWins: 0,
     parityLoss: 0,
     // Big/Small Streaks
-    currentStreak: 0, // Positive = Win streak, Negative = Loss streak
+    currentStreak: 0,
     maxWinStreak: 0,
     maxLossStreak: 0,
     // Color Streaks
@@ -65,7 +64,7 @@ function createEmptyModeState() {
   };
 }
 
-function createInitialModeGroup() {
+function createInitialModes() {
   const obj = {};
   STEP_MODES.forEach(k => {
     obj[k] = createEmptyModeState();
@@ -79,37 +78,27 @@ let appState = {
   lastSyncTime: null,
   apiStatus: 'STARTING',
   liveWindow: [], // Latest 10 API draws (index 0 = latest)
-  masterConsensus: null, // Combined voting across all active engines
-  // Three top-level engine groups, each having 8 sub-modes ('3' to '10') = 24 total engines
-  groups: {
-    color: createInitialModeGroup(), // 1st–2nd digit match + 3rd–Nth Color match
-    both: createInitialModeGroup(),  // 1st–2nd digit match + 3rd–Nth B/S + Color match
-    all3: createInitialModeGroup()   // 1st–2nd digit match + 3rd–Nth B/S + Color + Even/Odd match
-  }
+  finalEngine: createEmptyModeState(), // Master Final Consensus Engine with its own Last 100 History & All-Time Streaks
+  modes: createInitialModes()          // Individual 2, 3, 4, 5, 6, 7, 8, 9, 10 Digit Engines
 };
 
-// Load saved state if available (with backward compatibility)
+// Load saved state if available
 try {
   if (fs.existsSync(STATE_FILE)) {
     const saved = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8'));
     if (saved) {
-      const restoredGroups = {
-        color: createInitialModeGroup(),
-        both: createInitialModeGroup(),
-        all3: createInitialModeGroup()
-      };
-
-      if (saved.groups) {
-        FILTER_GROUPS.forEach(g => {
-          if (saved.groups[g]) {
-            STEP_MODES.forEach(k => {
-              restoredGroups[g][k] = { ...createEmptyModeState(), ...(saved.groups[g][k] || {}) };
-            });
+      const restoredModes = createInitialModes();
+      if (saved.modes) {
+        STEP_MODES.forEach(k => {
+          if (saved.modes[k]) {
+            restoredModes[k] = { ...createEmptyModeState(), ...saved.modes[k] };
           }
         });
-      } else if (saved.modes) {
+      } else if (saved.groups && saved.groups.all3) {
         STEP_MODES.forEach(k => {
-          restoredGroups.color[k] = { ...createEmptyModeState(), ...(saved.modes[k] || {}) };
+          if (saved.groups.all3[k]) {
+            restoredModes[k] = { ...createEmptyModeState(), ...saved.groups.all3[k] };
+          }
         });
       }
 
@@ -120,10 +109,10 @@ try {
         lastSyncTime: saved.lastSyncTime || null,
         apiStatus: saved.apiStatus || 'STARTING',
         liveWindow: saved.liveWindow || [],
-        masterConsensus: saved.masterConsensus || null,
-        groups: restoredGroups
+        finalEngine: saved.finalEngine ? { ...createEmptyModeState(), ...saved.finalEngine } : createEmptyModeState(),
+        modes: restoredModes
       };
-      console.log('[INIT] Restored previous state & streaks for all 24 engines.');
+      console.log('[INIT] Restored previous state & streaks for Final + 2..10 Digit engines.');
     }
   }
 } catch (e) {
@@ -138,9 +127,12 @@ function saveState() {
   }
 }
 
-// Core Pattern Voting Engine
-// filterType: 'color' (3rd..Nth Color) | 'both' (3rd..Nth B/S + Color) | 'all3' (3rd..Nth B/S + Color + Even/Odd)
-function computeVoting(stepCount, latestDraws, matchMode, filterType) {
+// Strict Pattern Voting Engine (2-Digit to 10-Digit)
+// - 1st & 2nd API draws (w[0], w[1]) are matched sequentially in CSV (c1, c2).
+// - All remaining draws below them (w[2] .. w[stepCount-1]) MUST match ALL THREE:
+//   Big/Small (size) AND Color (color) AND Even/Odd (parity).
+//   If even one attribute fails, it is INVALID and rejected.
+function computeVoting(stepCount, latestDraws, matchMode) {
   if (!latestDraws || latestDraws.length < stepCount) {
     return {
       validCount: 0,
@@ -153,8 +145,7 @@ function computeVoting(stepCount, latestDraws, matchMode, filterType) {
       greenVotes: 0,
       redVotes: 0,
       evenVotes: 0,
-      oddVotes: 0,
-      samples: []
+      oddVotes: 0
     };
   }
 
@@ -179,50 +170,25 @@ function computeVoting(stepCount, latestDraws, matchMode, filterType) {
 
     if (!step12Match) continue;
 
-    // Filter for remaining positions below 1st & 2nd (k = 2 up to stepCount - 1)
-    let tailMatch = true;
-    const matchedTail = [];
+    // For 3-Digit to 10-Digit: remaining positions below 1st & 2nd (k = 2 .. stepCount - 1)
+    // MUST match ALL THREE: Big/Small + Color + Even/Odd
+    let allAttributesMatch = true;
     for (let k = 2; k < stepCount; k++) {
       const csvRow = csvHistory[i + stepCount - 1 - k];
-      if (filterType === 'all3') {
-        if (csvRow.color !== w[k].color || csvRow.size !== w[k].size || csvRow.parity !== w[k].parity) {
-          tailMatch = false;
-          break;
-        }
-      } else if (filterType === 'both') {
-        if (csvRow.color !== w[k].color || csvRow.size !== w[k].size) {
-          tailMatch = false;
-          break;
-        }
-      } else {
-        if (csvRow.color !== w[k].color) {
-          tailMatch = false;
-          break;
-        }
+      if (
+        csvRow.size !== w[k].size ||
+        csvRow.color !== w[k].color ||
+        csvRow.parity !== w[k].parity
+      ) {
+        allAttributesMatch = false;
+        break;
       }
-      matchedTail.push({ num: csvRow.num, size: csvRow.size, color: csvRow.color, parity: csvRow.parity });
     }
 
-    if (tailMatch) {
-      const targetOutcome = csvHistory[i + stepCount];
-      validMatches.push({
-        periodRange: `${c1.period.slice(-5)}..${targetOutcome.period.slice(-3)}`,
-        p12: `${c1.num}→${c2.num}`,
-        tail: matchedTail,
-        next: targetOutcome
-      });
+    if (allAttributesMatch) {
+      validMatches.push(csvHistory[i + stepCount]);
     }
   }
-
-  let bigVotes = 0, smallVotes = 0, greenVotes = 0, redVotes = 0, evenVotes = 0, oddVotes = 0;
-  const numCounts = Array(10).fill(0);
-
-  validMatches.forEach(m => {
-    if (m.next.size === 'BIG') bigVotes++; else smallVotes++;
-    if (m.next.color === 'GREEN') greenVotes++; else redVotes++;
-    if (m.next.parity === 'EVEN') evenVotes++; else oddVotes++;
-    numCounts[m.next.num]++;
-  });
 
   if (validMatches.length === 0) {
     return {
@@ -236,10 +202,19 @@ function computeVoting(stepCount, latestDraws, matchMode, filterType) {
       greenVotes: 0,
       redVotes: 0,
       evenVotes: 0,
-      oddVotes: 0,
-      samples: []
+      oddVotes: 0
     };
   }
+
+  let bigVotes = 0, smallVotes = 0, greenVotes = 0, redVotes = 0, evenVotes = 0, oddVotes = 0;
+  const numCounts = Array(10).fill(0);
+
+  validMatches.forEach(nextDraw => {
+    if (nextDraw.size === 'BIG') bigVotes++; else smallVotes++;
+    if (nextDraw.color === 'GREEN') greenVotes++; else redVotes++;
+    if (nextDraw.parity === 'EVEN') evenVotes++; else oddVotes++;
+    numCounts[nextDraw.num]++;
+  });
 
   const predSize = bigVotes >= smallVotes ? 'BIG' : 'SMALL';
   const predColor = greenVotes >= redVotes ? 'GREEN' : 'RED';
@@ -263,188 +238,225 @@ function computeVoting(stepCount, latestDraws, matchMode, filterType) {
     greenVotes,
     redVotes,
     evenVotes,
-    oddVotes,
-    samples: validMatches.slice(-8).reverse()
+    oddVotes
   };
 }
 
+// Helper to settle pending entries & update all-time streaks for any engine state object
+function settleEngineHistory(engineObj, drawsList) {
+  engineObj.history.forEach(entry => {
+    if (entry.status === 'PENDING') {
+      const found = drawsList.find(d => d.period === entry.period);
+      if (found) {
+        entry.actualNum = found.num;
+        entry.actualSize = found.size;
+        entry.actualColor = found.color;
+        entry.actualParity = found.parity;
+        entry.sizeWin = (entry.predSize === found.size);
+        entry.colorWin = (entry.predColor === found.color);
+        entry.parityWin = (entry.predParity === found.parity);
+        entry.status = entry.sizeWin ? 'WIN' : 'LOSS';
+
+        // Big/Small All-Time Stats & Streak
+        if (entry.sizeWin) {
+          engineObj.totalWins += 1;
+          engineObj.currentStreak = engineObj.currentStreak >= 0 ? engineObj.currentStreak + 1 : 1;
+          if (engineObj.currentStreak > engineObj.maxWinStreak) {
+            engineObj.maxWinStreak = engineObj.currentStreak;
+          }
+        } else {
+          engineObj.totalLoss += 1;
+          engineObj.currentStreak = engineObj.currentStreak <= 0 ? engineObj.currentStreak - 1 : -1;
+          if (Math.abs(engineObj.currentStreak) > engineObj.maxLossStreak) {
+            engineObj.maxLossStreak = Math.abs(engineObj.currentStreak);
+          }
+        }
+
+        // Color All-Time Stats & Streak
+        if (entry.colorWin) {
+          engineObj.colorWins += 1;
+          engineObj.colorCurrentStreak = (engineObj.colorCurrentStreak || 0) >= 0 ? (engineObj.colorCurrentStreak || 0) + 1 : 1;
+          if (engineObj.colorCurrentStreak > (engineObj.maxColorWinStreak || 0)) {
+            engineObj.maxColorWinStreak = engineObj.colorCurrentStreak;
+          }
+        } else {
+          engineObj.colorLoss += 1;
+          engineObj.colorCurrentStreak = (engineObj.colorCurrentStreak || 0) <= 0 ? (engineObj.colorCurrentStreak || 0) - 1 : -1;
+          if (Math.abs(engineObj.colorCurrentStreak) > (engineObj.maxColorLossStreak || 0)) {
+            engineObj.maxColorLossStreak = Math.abs(engineObj.colorCurrentStreak);
+          }
+        }
+
+        // Even/Odd All-Time Stats & Streak
+        if (entry.parityWin) {
+          engineObj.parityWins = (engineObj.parityWins || 0) + 1;
+          engineObj.parityCurrentStreak = (engineObj.parityCurrentStreak || 0) >= 0 ? (engineObj.parityCurrentStreak || 0) + 1 : 1;
+          if (engineObj.parityCurrentStreak > (engineObj.maxParityWinStreak || 0)) {
+            engineObj.maxParityWinStreak = engineObj.parityCurrentStreak;
+          }
+        } else {
+          engineObj.parityLoss = (engineObj.parityLoss || 0) + 1;
+          engineObj.parityCurrentStreak = (engineObj.parityCurrentStreak || 0) <= 0 ? (engineObj.parityCurrentStreak || 0) - 1 : -1;
+          if (Math.abs(engineObj.parityCurrentStreak) > (engineObj.maxParityLossStreak || 0)) {
+            engineObj.maxParityLossStreak = Math.abs(engineObj.parityCurrentStreak);
+          }
+        }
+
+        entry.streakAtSettlement = engineObj.currentStreak;
+      }
+    }
+  });
+}
+
+// Helper to record a new prediction into an engine's Last-100 History
+function recordEnginePrediction(engineObj, nextPeriodStr, predObj) {
+  if (!predObj || predObj.validCount <= 0) return;
+  const existing = engineObj.history.find(h => h.period === nextPeriodStr);
+  if (!existing) {
+    engineObj.history.unshift({
+      period: nextPeriodStr,
+      predSize: predObj.predSize,
+      predColor: predObj.predColor,
+      predParity: predObj.predParity,
+      predNum: predObj.predNum,
+      validVotes: predObj.validCount,
+      actualNum: null,
+      actualSize: null,
+      actualColor: null,
+      actualParity: null,
+      sizeWin: null,
+      colorWin: null,
+      parityWin: null,
+      status: 'PENDING',
+      streakAtSettlement: null,
+      timestamp: new Date().toISOString()
+    });
+
+    // Strictly cap at 100 records; older ones auto-delete
+    if (engineObj.history.length > 100) {
+      engineObj.history = engineObj.history.slice(0, 100);
+    }
+  } else if (existing.status === 'PENDING') {
+    existing.predSize = predObj.predSize;
+    existing.predColor = predObj.predColor;
+    existing.predParity = predObj.predParity;
+    existing.predNum = predObj.predNum;
+    existing.validVotes = predObj.validCount;
+  }
+}
+
 function processDraws(drawsList) {
-  if (!Array.isArray(drawsList) || drawsList.length < 3) return;
+  if (!Array.isArray(drawsList) || drawsList.length < 2) return;
 
   appState.liveWindow = drawsList.slice(0, 10);
   const latestDraw = drawsList[0];
   const nextPeriodStr = (BigInt(latestDraw.period) + 1n).toString();
 
-  // Master Consensus counters across ALL 24 engines that produced a valid prediction
-  let totalActiveEngines = 0;
-  let masterBigEngines = 0, masterSmallEngines = 0;
-  let masterGreenEngines = 0, masterRedEngines = 0;
-  let masterEvenEngines = 0, masterOddEngines = 0;
-
-  // Also sum raw CSV votes across all active engines
-  let sumBigVotes = 0, sumSmallVotes = 0;
-  let sumGreenVotes = 0, sumRedVotes = 0;
-  let sumEvenVotes = 0, sumOddVotes = 0;
-
-  const engineBreakdown = [];
-
-  FILTER_GROUPS.forEach(groupKey => {
-    STEP_MODES.forEach(stepKey => {
-      const stepCount = parseInt(stepKey, 10);
-      const modeObj = appState.groups[groupKey][stepKey];
-
-      // 1. Settle any PENDING predictions if actual result has arrived in drawsList
-      modeObj.history.forEach(entry => {
-        if (entry.status === 'PENDING') {
-          const found = drawsList.find(d => d.period === entry.period);
-          if (found) {
-            entry.actualNum = found.num;
-            entry.actualSize = found.size;
-            entry.actualColor = found.color;
-            entry.actualParity = found.parity;
-            entry.sizeWin = (entry.predSize === found.size);
-            entry.colorWin = (entry.predColor === found.color);
-            entry.parityWin = (entry.predParity === found.parity);
-            entry.status = entry.sizeWin ? 'WIN' : 'LOSS';
-
-            // Update lifetime Big/Small stats & all-time streak
-            if (entry.sizeWin) {
-              modeObj.totalWins += 1;
-              modeObj.currentStreak = modeObj.currentStreak >= 0 ? modeObj.currentStreak + 1 : 1;
-              if (modeObj.currentStreak > modeObj.maxWinStreak) {
-                modeObj.maxWinStreak = modeObj.currentStreak;
-              }
-            } else {
-              modeObj.totalLoss += 1;
-              modeObj.currentStreak = modeObj.currentStreak <= 0 ? modeObj.currentStreak - 1 : -1;
-              if (Math.abs(modeObj.currentStreak) > modeObj.maxLossStreak) {
-                modeObj.maxLossStreak = Math.abs(modeObj.currentStreak);
-              }
-            }
-
-            // Update lifetime Color stats & all-time streak
-            if (entry.colorWin) {
-              modeObj.colorWins += 1;
-              modeObj.colorCurrentStreak = (modeObj.colorCurrentStreak || 0) >= 0 ? (modeObj.colorCurrentStreak || 0) + 1 : 1;
-              if (modeObj.colorCurrentStreak > (modeObj.maxColorWinStreak || 0)) {
-                modeObj.maxColorWinStreak = modeObj.colorCurrentStreak;
-              }
-            } else {
-              modeObj.colorLoss += 1;
-              modeObj.colorCurrentStreak = (modeObj.colorCurrentStreak || 0) <= 0 ? (modeObj.colorCurrentStreak || 0) - 1 : -1;
-              if (Math.abs(modeObj.colorCurrentStreak) > (modeObj.maxColorLossStreak || 0)) {
-                modeObj.maxColorLossStreak = Math.abs(modeObj.colorCurrentStreak);
-              }
-            }
-
-            // Update lifetime Even/Odd stats & all-time streak
-            if (entry.parityWin) {
-              modeObj.parityWins = (modeObj.parityWins || 0) + 1;
-              modeObj.parityCurrentStreak = (modeObj.parityCurrentStreak || 0) >= 0 ? (modeObj.parityCurrentStreak || 0) + 1 : 1;
-              if (modeObj.parityCurrentStreak > (modeObj.maxParityWinStreak || 0)) {
-                modeObj.maxParityWinStreak = modeObj.parityCurrentStreak;
-              }
-            } else {
-              modeObj.parityLoss = (modeObj.parityLoss || 0) + 1;
-              modeObj.parityCurrentStreak = (modeObj.parityCurrentStreak || 0) <= 0 ? (modeObj.parityCurrentStreak || 0) - 1 : -1;
-              if (Math.abs(modeObj.parityCurrentStreak) > (modeObj.maxParityLossStreak || 0)) {
-                modeObj.maxParityLossStreak = Math.abs(modeObj.parityCurrentStreak);
-              }
-            }
-
-            entry.streakAtSettlement = modeObj.currentStreak;
-          }
-        }
-      });
-
-      // 2. Compute new prediction for nextPeriodStr
-      const voteRes = computeVoting(stepCount, drawsList, appState.matchMode, groupKey);
-      modeObj.currentPrediction = {
-        nextPeriod: nextPeriodStr,
-        ...voteRes
-      };
-
-      // 3. Aggregate into Master Consensus if valid prediction exists
-      if (voteRes.validCount > 0) {
-        totalActiveEngines += 1;
-        if (voteRes.predSize === 'BIG') masterBigEngines++; else masterSmallEngines++;
-        if (voteRes.predColor === 'GREEN') masterGreenEngines++; else masterRedEngines++;
-        if (voteRes.predParity === 'EVEN') masterEvenEngines++; else masterOddEngines++;
-
-        sumBigVotes += voteRes.bigVotes;
-        sumSmallVotes += voteRes.smallVotes;
-        sumGreenVotes += voteRes.greenVotes;
-        sumRedVotes += voteRes.redVotes;
-        sumEvenVotes += voteRes.evenVotes;
-        sumOddVotes += voteRes.oddVotes;
-
-        engineBreakdown.push({
-          group: groupKey,
-          step: stepKey,
-          validCount: voteRes.validCount,
-          predSize: voteRes.predSize,
-          predColor: voteRes.predColor,
-          predParity: voteRes.predParity,
-          predNum: voteRes.predNum
-        });
-
-        // 4. Record prediction in history
-        const existing = modeObj.history.find(h => h.period === nextPeriodStr);
-        if (!existing) {
-          modeObj.history.unshift({
-            period: nextPeriodStr,
-            predSize: voteRes.predSize,
-            predColor: voteRes.predColor,
-            predParity: voteRes.predParity,
-            predNum: voteRes.predNum,
-            validVotes: voteRes.validCount,
-            actualNum: null,
-            actualSize: null,
-            actualColor: null,
-            actualParity: null,
-            sizeWin: null,
-            colorWin: null,
-            parityWin: null,
-            status: 'PENDING',
-            streakAtSettlement: null,
-            timestamp: new Date().toISOString()
-          });
-
-          // Strictly keep ONLY last 100 entries; older ones are automatically deleted
-          if (modeObj.history.length > 100) {
-            modeObj.history = modeObj.history.slice(0, 100);
-          }
-        } else if (existing.status === 'PENDING') {
-          existing.predSize = voteRes.predSize;
-          existing.predColor = voteRes.predColor;
-          existing.predParity = voteRes.predParity;
-          existing.predNum = voteRes.predNum;
-          existing.validVotes = voteRes.validCount;
-        }
-      }
-    });
+  // 1. Settle pending predictions for Final Engine and all 2..10 Digit Engines
+  settleEngineHistory(appState.finalEngine, drawsList);
+  STEP_MODES.forEach(stepKey => {
+    settleEngineHistory(appState.modes[stepKey], drawsList);
   });
 
-  appState.masterConsensus = {
-    nextPeriod: nextPeriodStr,
-    totalActiveEngines,
-    finalSize: totalActiveEngines > 0 ? (masterBigEngines >= masterSmallEngines ? 'BIG' : 'SMALL') : null,
-    finalColor: totalActiveEngines > 0 ? (masterGreenEngines >= masterRedEngines ? 'GREEN' : 'RED') : null,
-    finalParity: totalActiveEngines > 0 ? (masterEvenEngines >= masterOddEngines ? 'EVEN' : 'ODD') : null,
-    bigEngines: masterBigEngines,
-    smallEngines: masterSmallEngines,
-    greenEngines: masterGreenEngines,
-    redEngines: masterRedEngines,
-    evenEngines: masterEvenEngines,
-    oddEngines: masterOddEngines,
-    sumBigVotes,
-    sumSmallVotes,
-    sumGreenVotes,
-    sumRedVotes,
-    sumEvenVotes,
-    sumOddVotes,
-    engineBreakdown
-  };
+  // 2. Run all 9 engines (2-Digit through 10-Digit) and gather votes for Final Master Voting
+  let activeEnginesCount = 0;
+  let finalBigEngines = 0, finalSmallEngines = 0;
+  let finalGreenEngines = 0, finalRedEngines = 0;
+  let finalEvenEngines = 0, finalOddEngines = 0;
+
+  let totalCsvBig = 0, totalCsvSmall = 0;
+  let totalCsvGreen = 0, totalCsvRed = 0;
+  let totalCsvEven = 0, totalCsvOdd = 0;
+  const numScoreMap = Array(10).fill(0);
+
+  STEP_MODES.forEach(stepKey => {
+    const stepCount = parseInt(stepKey, 10);
+    const modeObj = appState.modes[stepKey];
+    const voteRes = computeVoting(stepCount, drawsList, appState.matchMode);
+
+    modeObj.currentPrediction = {
+      nextPeriod: nextPeriodStr,
+      ...voteRes
+    };
+
+    if (voteRes.validCount > 0) {
+      activeEnginesCount += 1;
+      if (voteRes.predSize === 'BIG') finalBigEngines++; else finalSmallEngines++;
+      if (voteRes.predColor === 'GREEN') finalGreenEngines++; else finalRedEngines++;
+      if (voteRes.predParity === 'EVEN') finalEvenEngines++; else finalOddEngines++;
+
+      totalCsvBig += voteRes.bigVotes;
+      totalCsvSmall += voteRes.smallVotes;
+      totalCsvGreen += voteRes.greenVotes;
+      totalCsvRed += voteRes.redVotes;
+      totalCsvEven += voteRes.evenVotes;
+      totalCsvOdd += voteRes.oddVotes;
+      if (voteRes.predNum !== null && voteRes.predNum >= 0 && voteRes.predNum <= 9) {
+        numScoreMap[voteRes.predNum] += 1;
+      }
+
+      recordEnginePrediction(modeObj, nextPeriodStr, voteRes);
+    }
+  });
+
+  // 3. Build Final Master Consensus Prediction & record into finalEngine history
+  if (activeEnginesCount > 0) {
+    const finalSize = finalBigEngines >= finalSmallEngines ? 'BIG' : 'SMALL';
+    const finalColor = finalGreenEngines >= finalRedEngines ? 'GREEN' : 'RED';
+    const finalParity = finalEvenEngines >= finalOddEngines ? 'EVEN' : 'ODD';
+    let bestMasterNum = 0, bestMasterNumVotes = -1;
+    for (let n = 0; n <= 9; n++) {
+      if (numScoreMap[n] > bestMasterNumVotes) {
+        bestMasterNumVotes = numScoreMap[n];
+        bestMasterNum = n;
+      }
+    }
+
+    const finalPred = {
+      nextPeriod: nextPeriodStr,
+      validCount: activeEnginesCount, // Number of active engines voting
+      predSize: finalSize,
+      predColor: finalColor,
+      predParity: finalParity,
+      predNum: bestMasterNum,
+      bigVotes: finalBigEngines,
+      smallVotes: finalSmallEngines,
+      greenVotes: finalGreenEngines,
+      redVotes: finalRedEngines,
+      evenVotes: finalEvenEngines,
+      oddVotes: finalOddEngines,
+      csvBigVotes: totalCsvBig,
+      csvSmallVotes: totalCsvSmall,
+      csvGreenVotes: totalCsvGreen,
+      csvRedVotes: totalCsvRed,
+      csvEvenVotes: totalCsvEven,
+      csvOddVotes: totalCsvOdd
+    };
+
+    appState.finalEngine.currentPrediction = finalPred;
+    recordEnginePrediction(appState.finalEngine, nextPeriodStr, finalPred);
+  } else {
+    appState.finalEngine.currentPrediction = {
+      nextPeriod: nextPeriodStr,
+      validCount: 0,
+      predSize: null,
+      predColor: null,
+      predParity: null,
+      predNum: null,
+      bigVotes: 0,
+      smallVotes: 0,
+      greenVotes: 0,
+      redVotes: 0,
+      evenVotes: 0,
+      oddVotes: 0,
+      csvBigVotes: 0,
+      csvSmallVotes: 0,
+      csvGreenVotes: 0,
+      csvRedVotes: 0,
+      csvEvenVotes: 0,
+      csvOddVotes: 0
+    };
+  }
 
   appState.lastProcessedPeriod = latestDraw.period;
   appState.lastSyncTime = new Date().toISOString();
@@ -518,7 +530,7 @@ app.post('/api/config', (req, res) => {
   const { matchMode } = req.body;
   if (['number', 'size', 'color', 'parity'].includes(matchMode)) {
     appState.matchMode = matchMode;
-    if (appState.liveWindow.length >= 3) {
+    if (appState.liveWindow.length >= 2) {
       processDraws(appState.liveWindow);
     }
     saveState();
@@ -556,24 +568,21 @@ app.post('/api/simulate', (req, res) => {
   res.json({ ok: true });
 });
 
-// Reset history & streaks for a specific group + step, or all
+// Reset history & streaks for 'final' or a specific step ('2'..'10'), or all
 app.post('/api/reset', (req, res) => {
-  const { group, step } = req.body || {};
-  if (group && FILTER_GROUPS.includes(group) && step && STEP_MODES.includes(String(step))) {
-    appState.groups[group][String(step)] = createEmptyModeState();
-  } else if (group && FILTER_GROUPS.includes(group)) {
-    appState.groups[group] = createInitialModeGroup();
+  const { target } = req.body || {};
+  if (target === 'final') {
+    appState.finalEngine = createEmptyModeState();
+  } else if (target && STEP_MODES.includes(String(target))) {
+    appState.modes[String(target)] = createEmptyModeState();
   } else {
-    appState.groups = {
-      color: createInitialModeGroup(),
-      both: createInitialModeGroup(),
-      all3: createInitialModeGroup()
-    };
+    appState.finalEngine = createEmptyModeState();
+    appState.modes = createInitialModes();
   }
   saveState();
   res.json({ ok: true });
 });
 
 app.listen(PORT, () => {
-  console.log(`WinGo 30S 24-Engine (Color + B/S + Even/Odd + Master Consensus) Predictor running on port ${PORT}`);
+  console.log(`WinGo 30S Unified Predictor (Final Consensus + 2-to-10 Digit Strict All-3 Filter) running on port ${PORT}`);
 });

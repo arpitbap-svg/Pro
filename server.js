@@ -12,6 +12,8 @@ const API_URL = process.env.WINGO_API_URL || 'https://draw.ar-lottery01.com/WinG
 const DATA_FILE = path.join(__dirname, 'dataset.json');
 const STATE_FILE = path.join(__dirname, 'state.json');
 
+const STEP_MODES = ['3', '4', '5', '6', '7', '8', '9', '10'];
+
 function getMeta(num) {
   const n = parseInt(num, 10);
   const size = n >= 5 ? 'BIG' : 'SMALL';
@@ -33,7 +35,7 @@ try {
   console.error('[INIT] Error loading dataset.json:', err.message);
 }
 
-// Persistent state for 3-Step, 4-Step, and 5-Step engines
+// Persistent state for 3-Step through 10-Step engines
 function createEmptyModeState() {
   return {
     // Lifetime cumulative counters (used for all-time Streak & Win/Loss stats even after old rows are pruned)
@@ -55,17 +57,21 @@ function createEmptyModeState() {
   };
 }
 
+function createInitialModes() {
+  const obj = {};
+  STEP_MODES.forEach(k => {
+    obj[k] = createEmptyModeState();
+  });
+  return obj;
+}
+
 let appState = {
   matchMode: 'number', // 'number' | 'size' | 'color'
   lastProcessedPeriod: null,
   lastSyncTime: null,
   apiStatus: 'STARTING',
-  liveWindow: [], // Latest 5 API draws (index 0 = latest)
-  modes: {
-    '3': createEmptyModeState(),
-    '4': createEmptyModeState(),
-    '5': createEmptyModeState()
-  }
+  liveWindow: [], // Latest 10 API draws (index 0 = latest)
+  modes: createInitialModes()
 };
 
 // Load saved state if available
@@ -73,16 +79,16 @@ try {
   if (fs.existsSync(STATE_FILE)) {
     const saved = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8'));
     if (saved && saved.modes) {
+      const restoredModes = {};
+      STEP_MODES.forEach(k => {
+        restoredModes[k] = { ...createEmptyModeState(), ...(saved.modes[k] || {}) };
+      });
       appState = {
         ...appState,
         ...saved,
-        modes: {
-          '3': { ...createEmptyModeState(), ...(saved.modes['3'] || {}) },
-          '4': { ...createEmptyModeState(), ...(saved.modes['4'] || {}) },
-          '5': { ...createEmptyModeState(), ...(saved.modes['5'] || {}) }
-        }
+        modes: restoredModes
       };
-      console.log('[INIT] Restored previous prediction state & streaks.');
+      console.log('[INIT] Restored previous prediction state & streaks for 3-10 digit modes.');
     }
   }
 } catch (e) {
@@ -97,25 +103,22 @@ function saveState() {
   }
 }
 
-// Core Pattern Voting Engine for Step 3, Step 4, and Step 5
+// Core Pattern Voting Engine for Step 3 to Step 10
 function computeVoting(stepCount, latestDraws, matchMode) {
-  // latestDraws[0] is newest. We need chronological order: oldest -> newest of the window
   if (!latestDraws || latestDraws.length < stepCount) {
     return { validCount: 0, predSize: null, predColor: null, predNum: null, bigVotes: 0, smallVotes: 0, greenVotes: 0, redVotes: 0, samples: [] };
   }
 
-  // Direct API order: w[0] = 1st (Latest), w[1] = 2nd (below 1st), w[2] = 3rd (below 2nd), w[3] = 4th, w[4] = 5th
+  // Direct API order: w[0] = 1st (Latest), w[1] = 2nd (below 1st), w[2] = 3rd (below 2nd), ..., w[stepCount-1] = stepCount-th
   const w = latestDraws.slice(0, stepCount);
   const validMatches = [];
 
   // csvHistory is sorted oldest -> newest:
   // For a window ending at (i + stepCount - 1), the next outcome is csvHistory[i + stepCount].
   // Top-to-bottom table alignment:
-  //   1st (Latest, w[0])  <--> csvHistory[i + stepCount - 1]
+  //   1st (Latest, w[0])    <--> csvHistory[i + stepCount - 1]
   //   2nd (Below 1st, w[1]) <--> csvHistory[i + stepCount - 2]
-  //   3rd (Below 2nd, w[2]) <--> csvHistory[i + stepCount - 3] (Color)
-  //   4th (Below 3rd, w[3]) <--> csvHistory[i + stepCount - 4] (Color)
-  //   5th (Below 4th, w[4]) <--> csvHistory[i + stepCount - 5] (Color)
+  //   3rd..Nth (w[k])       <--> csvHistory[i + stepCount - 1 - k] (Color)
   for (let i = 0; i <= csvHistory.length - (stepCount + 1); i++) {
     const c1 = csvHistory[i + stepCount - 1]; // 1st (latest in sequence)
     const c2 = csvHistory[i + stepCount - 2]; // 2nd (just below 1st)
@@ -202,14 +205,14 @@ function computeVoting(stepCount, latestDraws, matchMode) {
 }
 
 function processDraws(drawsList) {
-  if (!Array.isArray(drawsList) || drawsList.length < 5) return;
+  if (!Array.isArray(drawsList) || drawsList.length < 3) return;
 
-  appState.liveWindow = drawsList.slice(0, 6);
+  appState.liveWindow = drawsList.slice(0, 10);
   const latestDraw = drawsList[0];
   const nextPeriodStr = (BigInt(latestDraw.period) + 1n).toString();
 
-  // Process each engine ('3', '4', '5') independently
-  ['3', '4', '5'].forEach(stepKey => {
+  // Process each engine ('3' through '10') independently
+  STEP_MODES.forEach(stepKey => {
     const stepCount = parseInt(stepKey, 10);
     const modeObj = appState.modes[stepKey];
 
@@ -324,9 +327,9 @@ async function pollLiveApi() {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const json = await res.json();
     const list = json?.data?.list || json?.list || [];
-    if (!Array.isArray(list) || list.length < 5) throw new Error('Invalid API payload');
+    if (!Array.isArray(list) || list.length < 10) throw new Error('Invalid API payload');
 
-    const parsed = list.map(row => ({
+    const parsed = list.slice(0, 10).map(row => ({
       period: String(row.issueNumber || row.period),
       ...getMeta(row.number)
     }));
@@ -371,7 +374,7 @@ app.post('/api/config', (req, res) => {
   const { matchMode } = req.body;
   if (['number', 'size', 'color'].includes(matchMode)) {
     appState.matchMode = matchMode;
-    if (appState.liveWindow.length >= 5) {
+    if (appState.liveWindow.length >= 3) {
       processDraws(appState.liveWindow);
     }
     saveState();
@@ -379,17 +382,18 @@ app.post('/api/config', (req, res) => {
   res.json({ ok: true, matchMode: appState.matchMode });
 });
 
-// Simulate a draw in background (useful for testing if upstream API blocks cloud IP)
+// Simulate a draw in background (generates 10 draws if window is empty, or adds 1 draw)
 app.post('/api/simulate', (req, res) => {
   const baseP = appState.liveWindow.length > 0
     ? BigInt(appState.liveWindow[0].period) + 1n
-    : 20261214100050001n;
+    : 20261215100050001n;
 
   const newList = [...appState.liveWindow];
-  if (newList.length < 5) {
-    for (let i = 4; i >= 0; i--) {
+  if (newList.length < 10) {
+    const needed = 10 - newList.length;
+    for (let i = needed - 1; i >= 0; i--) {
       newList.unshift({
-        period: (baseP + BigInt(4 - i)).toString(),
+        period: (baseP + BigInt(needed - 1 - i)).toString(),
         ...getMeta(Math.floor(Math.random() * 10))
       });
     }
@@ -411,19 +415,15 @@ app.post('/api/simulate', (req, res) => {
 // Reset history & streaks for a specific mode or all modes
 app.post('/api/reset', (req, res) => {
   const { step } = req.body || {};
-  if (step && ['3', '4', '5'].includes(String(step))) {
+  if (step && STEP_MODES.includes(String(step))) {
     appState.modes[String(step)] = createEmptyModeState();
   } else {
-    appState.modes = {
-      '3': createEmptyModeState(),
-      '4': createEmptyModeState(),
-      '5': createEmptyModeState()
-    };
+    appState.modes = createInitialModes();
   }
   saveState();
   res.json({ ok: true });
 });
 
 app.listen(PORT, () => {
-  console.log(`WinGo 30S 3-4-5 Background Predictor running on port ${PORT}`);
+  console.log(`WinGo 30S 3-to-10 Digit Background Predictor running on port ${PORT}`);
 });
